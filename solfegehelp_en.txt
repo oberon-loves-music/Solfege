@@ -1,0 +1,86 @@
+Thank you for using Solfege (Python version 1.0).
+
+
+A  Why this program was made
+  The author is an amateur musician who started playing an instrument late in life, and so has no "musical ear" to speak of. I have no wish to chase perfect pitch. Still, I must confess to admiring — and envying — people who can hear a beautiful melody, remember it at once, and immediately write it down or play it.
+  Somehow I wanted to be able to catch notes at the speed of real music. I tried many methods, but none brought the results I hoped for. Wondering whether there might be an easier practice method that I could actually keep up, I made this program (2002, Delphi version).
+  In 2026 it was rewritten in Python, adding a staff display, key selection and a tonic reference tone.
+
+
+B  Features
+  1  You can choose any sound for listening.
+  Any of the 128 General MIDI instruments can be used. You can also let your favourite instrument play quietly for a long time, like ambient music, so that your ears get used to the notes naturally.
+
+  2  You choose which notes are used for practice.
+  For someone just beginning to train their ear, telling all the notes apart from the start is very hard, and forcing it only leads to confusion.
+  Start with just Do–Re–Mi (C–D–E). When you can tell them apart reliably, add Fa (F). Adding a low Do (C) is also a good idea.
+  Once the white keys are secure, add the black keys one at a time. This is both realistic and logical.
+  When you have progressed further, try choosing a key and practising in it.
+
+  3  There is no scoring.
+  The program only shows whether each note was right or wrong; it does not show scores or percentages. Your ears are the star of this program, so it is best to judge the notes with your own ears as much as possible. Practising at your own pace, whenever and for as long as you like, is the secret of keeping at it.
+
+  4  Reviewing is easy.
+  You can replay a sequence you could not catch as many times as you like — even in the middle of entering your answer. Changing the tempo is another good way to practise.
+
+  5  You can check the notes on a staff (new in the Python version).
+  The question and your answer are written on two staves, side by side, so you can compare them. If you choose a key, the key signature is shown too. Seeing where each note you hear is written on the staff, every time, helps connect listening with reading music.
+
+
+C  How to use it (a suggestion)
+  Basically you may use it however you like, but...
+
+    1  First decide which notes to practise. Right-click a key on the keyboard to switch whether that note is used in questions. Keys marked with a dot (●) are used in questions. Grey keys can still be played, but are not used in questions.
+       The initial setting is C D E F G A B C. If you are a complete beginner, C D E or C D E F G is a good place to start.
+       Choosing a key from the "Key" list selects the eight notes of that scale at once. The tonic key is marked with an orange dot.
+
+    2  Choose a sound from the "Sound" list. The clef on the staves changes to suit the instrument (bass clef for cello, alto clef for viola, and so on). Use "Range" to move up or down by octaves.
+
+    3  Press "Keep playing" and listen for a while to warm up your ears. If "Question (M)" is checked, the note names and the staff are shown. When you are ready, press the same button ("Stop") to stop.
+
+    4  Set the tempo and the number of notes (1–8) to suit your level and taste, then press "Next (N)". The question is played; listen to it and enter your answer by left-clicking the keyboard or pressing keys on the computer keyboard. When "Input (I)" is not checked, it is treated as practice and no answer is recorded.
+       If "Rests" is checked, a rest is inserted between notes. Singing or playing along during these rests is also good practice.
+       If "Tonic first" is checked, the tonic is played before each question. This trains you to hear notes by their distance from the tonic (relative pitch). You can also press "Tonic (C)" at any time.
+
+    5  Your answer is checked: ● for a right note, × for a wrong one. On the right-hand staff, right notes are written in green and wrong notes in red.
+       If you notice a mistake, press "Repeat (R)" — even halfway through your answer — and try again (your previous answer is cleared).
+       When checking, press M to show the names and staff of the question and compare.
+
+    6  If you feel some progress, that is a great success. After that, keep going, patiently and a little at a time.
+
+    Keyboard shortcuts
+      N (F2): next question    R (F4): repeat    C: play the tonic
+      M: show the question     I: answer input on/off    F1: this help
+      Keyboard: white keys A S D F G H J K L ;   black keys W E T Y U O P
+      (When playing from the computer keyboard, use direct / half-width input mode.)
+
+
+D  Suggestions
+    1  Practice for wind and string players, and singers
+    This can be used to practise "judging a note by ear, without looking at the music, and producing it at the correct pitch".
+    Narrow the notes down to three to five. Slow the tempo and turn on "Rests". Add a low reference note an octave below.
+    Press "Keep playing", listen to each note, and immediately play it on your instrument or sing it. Rest when the reference note sounds. Repeat for as long as your concentration lasts.
+
+    2  Getting used to notes as ambient sound
+    The idea is to let it play quietly in the background so that your ears simply get used to the notes.
+    The settings the author actually uses are:
+    Notes: low A and E, and — skipping an octave — high A B C D E
+    Sound: Pad 2 (warm), FX 3 (crystal), etc.
+    Tempo: slow
+    Press "Keep playing". Change a few notes depending on the mood of the day.
+
+    3  Composition by chance
+    This is half a joke, but...
+    Prepare a tool that can record the sound and press "Keep playing". Change the notes, tempo and sound whenever you feel like it, and record the result. Which notes come out is random, but you can control it to some extent. If you listen to what is playing and feed back some flavour of your own, surprisingly interesting music can come out. You can edit the recording afterwards, or write it down as a score.
+
+
+E  Notes
+    1  This program is free software published under the MIT License. Anyone may use, copy, modify and redistribute it freely. When redistributing, please keep the copyright notice and the license text.
+
+    2  The author accepts no responsibility for any damage that may result from using this program. Please use it at your own risk.
+
+    3  Please report problems or suggestions on the project's GitHub page (Issues).
+
+    Original: Solfege (2002, Delphi) by Y. Katayama
+    Python version: 2026, Y. Katayama (developed with the assistance of Anthropic's AI, Claude)
+    Copyright (c) 2002, 2026 Y. Katayama
