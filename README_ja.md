@@ -78,6 +78,11 @@
 - **ソースから**：Windows 用の [Python](https://www.python.org/) 3 を入れて、`Solfege.pyw` をダブルクリック
   （または `python solfege_app.py`）。追加のライブラリーは不要です。
 
+**「Windows によって PC が保護されました」と表示されたら**：インターネットから落としたプログラムを初めて開くと、
+この青い画面（Microsoft Defender SmartScreen）が出ることがあります。有料の電子署名を付けていない個人製作のソフトでは
+よくあることです。「詳細情報」をクリックし、「実行」を押すと起動します。
+気になる場合は、ここで公開しているソースコードを読んだうえで Python で起動するか、ご自分で exe を作ることもできます。
+
 動作環境：Windows 10 / 11。音は Windows 内蔵の MIDI 音源（Microsoft GS Wavetable Synth）を `winmm.dll` 経由で鳴らします。
 
 ## exe を自分で作るには

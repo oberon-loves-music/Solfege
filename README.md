@@ -87,6 +87,11 @@ Use half-width (direct) input mode when playing with the computer keyboard.
 - **From source:** install [Python](https://www.python.org/) 3 for Windows, then double-click `Solfege.pyw`
   (or run `python solfege_app.py`). No extra packages are required.
 
+**If Windows shows "Windows protected your PC":** this blue warning (Microsoft Defender SmartScreen)
+often appears the first time you open a program downloaded from the internet that has no paid
+code-signing certificate, as is usual for small hobby programs. Click **More info**, then **Run anyway**.
+If you prefer, you can read the source code here and run it with Python instead, or build the exe yourself.
+
 Requirements: Windows 10 or 11. Sound is produced by Windows' built-in MIDI synthesizer
 (Microsoft GS Wavetable Synth) through `winmm.dll`.
 
