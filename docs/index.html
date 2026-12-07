@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Easy Solfege</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Music&family=Noto+Sans+JP:wght@400;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet practice room — calm, unhurried, no scores to chase.
+   IDEA: an upright piano's music desk: ivory keys, engraved staff paper, a pair of cameos.
+   PICTURE: the keyboard and the two staves are the working picture, at the top.
+   COLOUR and TYPE: ivory paper, walnut ink, cameo gold; Noto Sans JP, Noto Music for clefs.
+   LAYOUT: keyboard band, staves band, then panels that stack on a phone. */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe3,#1d1916);--paper:light-dark(#fffdf7,#2a2420);--ink:light-dark(#2f2622,#efe6d8);--mute:light-dark(#7a6c60,#b3a593);--line:light-dark(#d9cdb8,#4a4038);--gold:#c9a24a;--walnut:light-dark(#5b3a26,#d6a77a);--ok:#1f9d55;--ng:#d93025;--blue:#2a6fd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);cursor:pointer}
+button:hover{border-color:var(--walnut)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.panel h2{margin:0 0 8px;font-size:14px;color:var(--walnut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px max(4vw,14px) 4px;max-width:1200px;margin:0 auto}
+header h1{margin:0;font-size:30px;line-height:1.05;letter-spacing:.01em}
+header h1 small{display:block;font-size:13px;font-weight:400;color:var(--mute);letter-spacing:0}
+header .tools{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+header select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 8px}
+</style>
+<header>
+  <h1>Easy Solfege<small id="subtitle">大人になってから音楽を始めた人のための聴音練習</small></h1>
+  <div class="tools">
+    <select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select>
+    <button id="modeBtn" hidden>練習の切り替え</button>
+    <button id="helpBtn">使い方</button>
+    <button id="aboutBtn">このソフトは？</button>
+  </div>
+</header>
+
+<style>
+main{max-width:1200px;margin:6px auto 24px;padding:0 max(4vw,14px);display:grid;gap:12px;align-items:start;
+  grid-template-columns:1.05fr 1.25fr .9fr 1fr;grid-template-areas:"stage stage stage stage" "scores scores scores scores" "practice check key sound"}
+.screen{display:contents}
+.stage{grid-area:stage;display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:12px;align-items:center}
+.cameo{width:150px;height:178px}
+.kbwrap{overflow-x:auto;scrollbar-width:thin;background:#ece8dc;border-radius:10px;padding:4px 0}
+#kb{display:block;width:100%;min-width:560px;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.under{grid-column:2;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+#info{font-size:17px;font-weight:700}
+.hint,#status{font-size:13px;color:var(--mute)}
+.selmode[aria-pressed=true]{background:var(--walnut);color:var(--paper);border-color:var(--walnut)}
+.scores{grid-area:scores;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.staff label{display:flex;gap:6px;align-items:center;font-size:14px;margin-bottom:4px}
+.staff svg{display:block;width:100%;height:auto;background:#fff;border-radius:8px;border:1px solid var(--line)}
+#pPractice{grid-area:practice}#pCheck{grid-area:check}#pKey{grid-area:key}#pSound{grid-area:sound}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:6px 0}
+.big{min-height:52px;font-weight:700;flex:1 1 120px}
+.chk{display:flex;align-items:center;gap:6px;min-height:32px}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--walnut)}
+input[type=range]{flex:1 1 140px;accent-color:var(--walnut)}
+.num{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 8px;font-size:16px}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center}
+.res output{font-size:18px;min-height:28px;overflow-wrap:anywhere}
+.list{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:15px}
+select.list[size="1"]{min-height:44px;padding:0 8px;font-size:16px}
+.ranges{display:flex;flex-wrap:wrap;gap:4px 12px}
+.tabs{display:none}#rangeSel{display:none}
+#keepBtn{width:100%;margin-top:8px}#t_range{margin-top:12px}
+@media(max-width:1000px){main{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"stage stage" "scores scores" "practice check" "key sound"}
+  .stage{grid-template-columns:minmax(0,1fr)}.cameo{display:none}.under{grid-column:1}}
+
+/* スマホ：2つの画面（練習／楽譜と設定）を下のタブで切り替える */
+@media(max-width:700px){
+  header{padding:8px 12px 4px;gap:6px;flex-wrap:nowrap}header h1{font-size:20px;white-space:nowrap}header h1 small{display:none}header .tools{gap:5px}
+  header button,header select{min-height:34px;padding:2px 9px;font-size:14px}
+  main{display:block;margin:4px 0 0;padding:0 10px 70px}
+  .screen{display:none}.screen.on{display:flex;flex-direction:column;gap:8px}
+  .kbwrap{overflow:visible;padding:2px 0}#kb{min-width:0}.cap,.hint{display:none}
+  .under{gap:6px;flex-wrap:nowrap}.under>div{flex:1}#info{font-size:15px}#status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.selmode{min-height:36px;padding:4px 10px;font-size:14px}
+  .panel{padding:8px 12px;border-radius:10px}.panel h2{margin-bottom:4px}
+  #pPractice h2,#pCheck h2{display:none}
+  .row{margin:4px 0;gap:6px 10px}.big{min-height:50px}
+  .res{gap:2px 10px}.res output{font-size:17px;min-height:24px}.chk{min-height:30px}
+  .scores{grid-template-columns:minmax(0,1fr);gap:8px}.staff label{margin-bottom:2px}
+  .big,#tonicBtn{min-height:46px;flex:1 1 0;padding:4px 6px}#pPractice .row:first-of-type{flex-wrap:nowrap}
+  #pPractice,#pCheck{padding:4px 10px}.row{margin:2px 0}#tempo{height:26px}
+  .res{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:0 8px}.res .chk{min-height:28px}
+  #pCheck>.chk{margin-top:0!important}
+  #pKey h2,#pSound h2{margin:0}#pKey,#pSound{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px;align-items:center}
+  #pSound .ranges{display:none}#rangeSel{display:block;min-height:44px}#keepBtn,#t_range{margin:0}#keepBtn{grid-column:1/-1}
+  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:8px}
+  .tabs button{flex:1;min-height:48px;font-weight:700}
+  .tabs button[aria-selected=true]{background:var(--walnut);color:var(--paper);border-color:var(--walnut)}
+  footer{display:none}
+}
+</style>
+<style>
+[hidden]{display:none!important}
+#start{max-width:760px;margin:5vh auto 30px;padding:0 16px;text-align:center}
+#start p{color:var(--mute);margin:0 0 16px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.modes button{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:16px;font-size:15px;color:var(--mute)}
+.modes button .g{font:56px/1 "Noto Music",serif;color:var(--walnut)}.modes button b{font-size:24px;color:var(--ink)}
+.modes button.last{border:2px solid var(--gold)}
+#pSing{grid-area:sing;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px 18px;align-items:start}
+#pSingOpt{grid-area:singopt}
+.sghead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline;margin-bottom:4px}
+#svgS{display:block;width:100%;height:auto;background:#fff;border-radius:8px;border:1px solid var(--line)}
+#tuner{display:block;width:100%;max-width:440px;height:auto;margin:6px auto 0}
+#sgMsg{display:block;min-height:1.4em;font-size:14px;color:var(--walnut);margin-top:2px}
+.sgR .row button{flex:1 1 0}
+.mic{min-height:60px!important;font-size:17px}.mic[aria-pressed=true]{background:#d93025;color:#fff;border-color:#d93025}
+.judge button{min-width:52px;font-size:20px;flex:0 0 auto!important}.judge .on{background:var(--walnut);color:var(--paper)}
+#sgTally{letter-spacing:.15em;overflow-wrap:anywhere}
+.opt{display:grid;grid-template-columns:9em minmax(0,1fr);align-items:center;gap:8px;margin:6px 0}
+.opt input[type=range]{width:100%}
+main[data-mode=ear] #scr3,main[data-mode=ear] #scr4,main[data-mode=sing] #scr1,main[data-mode=sing] #scr2{display:none}
+main[data-mode=sing]{grid-template-areas:"sing sing sing sing" "stage stage stage stage" "singopt singopt key sound"}
+@media(max-width:1000px){main[data-mode=sing]{grid-template-areas:"sing sing" "stage stage" "singopt singopt" "key sound"}}
+@media(max-width:700px){
+  .modes{grid-template-columns:minmax(0,1fr)}.modes button{min-height:150px}
+  #pSing{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px 10px}
+  .sgR .row{margin:3px 0}.sgR .row button{min-height:44px;padding:4px 6px}.mic{min-height:52px!important}
+  #pSingOpt .opt{grid-template-columns:7.5em minmax(0,1fr);margin:3px 0}
+  main[data-mode=sing] #scr3.on,main[data-mode=sing] #scr4.on{display:flex}
+}
+</style>
+<section id="start">
+  <p data-t="choose">練習を選んでください</p>
+  <div class="modes">
+    <button id="goEar"><span class="g">♪</span><b data-t="ear">聴音練習</b><span data-t="earSub">聞いて、音の名前を当てる</span></button>
+    <button id="goSing"><span class="g">𝄞</span><b data-t="sing">視唱練習</b><span data-t="singSub">楽譜を見て、歌う</span></button>
+  </div>
+</section>
+<main id="main" data-mode="ear" hidden>
+ <div class="screen on" id="scr1">
+  <section class="stage">
+    <svg class="cameo" id="cameoL" viewBox="0 0 150 178" role="img" aria-label="Träumerei"></svg>
+    <div class="kbwrap"><svg id="kb" viewBox="56 0 517 128" aria-label="keyboard"></svg></div>
+    <svg class="cameo" id="cameoR" viewBox="0 0 150 178" role="img" aria-label="Romanze"></svg>
+    <div class="under">
+      <div><div id="info">鍵盤を弾いてみてください</div><div class="hint" id="hint"></div><div id="status"></div></div>
+      <button class="selmode" id="selMode" aria-pressed="false">出題する音を選ぶ</button>
+    </div>
+  </section>
+  <div class="panel" id="pPractice">
+    <h2 id="t_practice">練習</h2>
+    <div class="row"><button class="big" id="nextBtn">次の問題(N)</button><button class="big" id="repBtn">もう一度(R)</button><button id="tonicBtn">主音を鳴らす(C)</button></div>
+    <div class="row"><label for="count" id="t_count">音数</label><select class="num" id="count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+      <label class="chk"><input type="checkbox" id="rest"> <span id="t_rest">休符</span></label><label class="chk"><input type="checkbox" id="tonicFirst"> <span id="t_tonicFirst">出題の前に主音</span></label></div>
+    <div class="row"><label for="tempo" id="t_tempo">テンポ</label><input type="range" id="tempo" min="10" max="180" value="80"><output id="tempoV">80</output></div>
+  </div>
+  <div class="panel" id="pCheck">
+    <h2 id="t_check">答え合わせ</h2>
+    <div class="res">
+      <label class="chk"><input type="checkbox" id="showQ"> <span id="t_q">問題(M)</span></label><output id="outQ"></output>
+      <label class="chk"><input type="checkbox" id="showA" checked> <span id="t_a">解答</span></label><output id="outA"></output>
+      <label class="chk"><input type="checkbox" id="showC" checked> <span id="t_c">合否</span></label><output id="outC"></output>
+    </div>
+    <label class="chk" style="margin-top:4px"><input type="checkbox" id="enter" checked> <span id="t_input">入力(I)</span></label>
+  </div>
+ </div>
+ <div class="screen" id="scr2">
+  <section class="scores">
+    <div class="staff panel"><label><input type="checkbox" id="staffQ"> <span id="t_staffQ">問題の楽譜</span></label><svg id="svgQ" viewBox="0 14 318 126"></svg></div>
+    <div class="staff panel"><label><input type="checkbox" id="staffA" checked> <span id="t_staffA">解答の楽譜</span></label><svg id="svgA" viewBox="0 14 318 126"></svg></div>
+  </section>
+  <div class="panel" id="pKey">
+    <h2 id="t_key">調</h2>
+    <select class="list" id="keyList" size="9"></select>
+  </div>
+  <div class="panel" id="pSound">
+    <h2 id="t_sound">音色</h2>
+    <select class="list" id="progList" size="7"></select>
+    <button id="keepBtn">鳴らしておく</button>
+    <h2 id="t_range">音域</h2>
+    <div class="ranges" id="ranges"></div><select class="num" id="rangeSel" aria-label="range"></select>
+  </div>
+ </div>
+ <div class="screen" id="scr3">
+  <div class="panel" id="pSing">
+   <div class="sgL">
+    <div class="sghead"><strong id="sgKey"></strong><span class="hint" id="sgInfo"></span></div>
+    <svg id="svgS" viewBox="0 8 318 132" aria-label="score"></svg>
+    <svg id="tuner" viewBox="0 0 300 58" aria-label="pitch"></svg>
+    <span id="sgMsg"></span>
+   </div>
+   <div class="sgR">
+    <div class="row"><button id="sgTonicB" data-t="sgTonic">主音</button><button id="sgFirstB" data-t="sgFirst">最初の音</button><button id="sgListenB" data-t="sgListen">正解を聴く</button></div>
+    <div class="row"><button class="big mic" id="sgMic" aria-pressed="false">歌う（マイク）</button></div>
+    <div class="row"><button class="big" id="sgNextB" data-t="sgNext">次の問題</button><button class="big" id="sgRetryB" data-t="sgRetry">もう一度歌う</button></div>
+    <div class="row judge"><span data-t="judge">自分の判定</span><button class="j">○</button><button class="j">△</button><button class="j">×</button></div>
+    <div class="hint"><span data-t="tally">今回の記録</span>　<span id="sgTally"></span></div>
+   </div>
+  </div>
+ </div>
+ <div class="screen" id="scr4">
+  <div class="panel" id="pSingOpt">
+   <h2 data-t="sgOpt">視唱の設定</h2>
+   <div class="opt"><label for="sgCount" data-t="sgCount">音数</label><select class="num" id="sgCount"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+   <div class="opt"><label for="sgTempo" data-t="sgTempo">テンポ</label><div class="row" style="margin:0"><input type="range" id="sgTempo" min="30" max="160" value="60"><output id="sgTempoV">60</output></div></div>
+   <div class="opt"><label for="sgLeap" data-t="sgLeap">音の跳び幅</label><select class="num" id="sgLeap"></select></div>
+   <div class="opt"><label for="sgTol" data-t="sgTol">許容するずれ</label><select class="num" id="sgTol"></select></div>
+   <div class="opt"><label for="sgClef" data-t="sgClef">音部記号</label><select class="num" id="sgClef"></select></div>
+   <div class="row"><label class="chk"><input type="checkbox" id="sgStart" checked> <span data-t="sgStart">主音で始める</span></label><label class="chk"><input type="checkbox" id="sgEnd" checked> <span data-t="sgEnd">主音で終わる</span></label></div>
+   <div class="row"><label class="chk"><input type="checkbox" id="sgOct" checked> <span data-t="sgOct">オクターブ違いも正解</span></label><label class="chk"><input type="checkbox" id="sgLab"> <span data-t="sgLab">階名を表示</span></label></div>
+  </div>
+ </div>
+</main>
+<nav class="tabs" role="tablist" id="tabs" hidden><button id="tab1" role="tab" aria-selected="true">練習</button><button id="tab2" role="tab" aria-selected="false">楽譜・設定</button></nav>
+
+<style>
+dialog{max-width:min(760px,94vw);border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);padding:0}
+dialog::backdrop{background:#0006}
+dialog .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+dialog pre{margin:0;padding:14px 18px;max-height:70vh;overflow:auto;white-space:pre-wrap;font:14px/1.7 "Noto Sans JP",sans-serif}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:0 14px 24px}
+</style>
+<dialog id="dlg"><div class="bar"><strong id="dlgTitle"></strong><button id="dlgClose">×</button></div><pre id="dlgBody"></pre></dialog>
+<footer id="foot">Easy Solfege · MIT License · © 2002, 2026 Y. Katayama</footer>
+
+<script type="text/plain" id="help-ja">Easy Solfege（ブラウザー版）をご利用いただきありがとうございます。
+
+【視唱練習】
+　・はじめの画面で「視唱練習」を選びます。楽譜が出たら、まず自分で歌ってみましょう。「主音」「最初の音」で高さの手がかりを鳴らせます。
+　・「歌う（マイク）」を押すと、マイクで声の高さを聞き取ります。青い枠の音から順に歌うと、合っていれば緑、ずれたまま続けると赤になり、赤い丸で実際に歌った高さを示します。
+　・下のメーターは、目標の音に対する声のずれを表します。緑の範囲が「許容するずれ」です（設定で半音の10〜50%から選べます）。
+　・「正解を聴く」で正しい音を鳴らして確かめ、○△×で自分の判定をつけます。判定は記録として保存しません。
+　・男声で歌うときは「オクターブ違いも正解」を入れておくと、1オクターブ下で歌っても正解になります。
+　・音の跳び幅、主音で始める・終わる、音部記号、階名の表示は「設定」で変えられます。
+
+【ブラウザー版・スマホでの操作】
+　・鍵盤はタップで鳴ります。出題に使う音を切り替えるには、鍵盤の下の「出題する音を選ぶ」を押してから鍵盤をタップします（もう一度押すと元に戻ります）。鍵盤の長押しでも切り替えられます。
+　・パソコンでは、右クリックやキーボード（A W S E D F …、N R C M I）もデスクトップ版と同じように使えます。
+　・初めて音を出すときに、音色データの読み込みで少し時間がかかることがあります。
+　・設定はこのブラウザーに保存され、次に開いたときに戻ります。
+
+
+A　製作の目的
+　作者はアマチュア演奏家ですが、楽器を始めた年齢が遅かったため、いわゆる音感がありません。絶対音感にこだわる気持ちは全くないのですが、「美しいメロディーを聞くと、それをすぐに覚えてしまい、たちまち楽譜にあらわしたり、演奏できる人」には正直なところあこがれと嫉妬の気持ちを覚えてしまいます。
+　なんとか、音を実際の演奏のスピードで聞き取れるようになりたい！　これをかなえるためにいろいろな方法を試してみたのですが、なかなか思うように成果があがりませんでした。もっと、手軽に、続けやすい練習方法はないだろうかと考えて作ったのがこのプログラムです（2002年、Delphi版）。
+　2026年に Python で書き直し、五線譜の表示、調の選択、主音を鳴らす機能などを加えました。
+
+
+B　プログラムの特徴
+　１　聞き取りのための音色を自由に設定できます。
+　GM音源の128種類の音色を自由に選択できます。環境音楽のように、このみの楽器の音色を小さな音で長い時間流しておき、自然に音に慣れてゆくこともできます。
+
+　２　練習に用いる音を自由に設定できます。
+　これから音感を身につけようという人が、始めからすべての音を聞き分けるのは困難ですし、無理をしてもかえって混乱してしまうだけです。
+　始めは「ドレミ」だけにしておき、確実に聞き分けができるようになったら、次に「ファ」を加えるというようにしてゆくのが良いでしょう。低音の「ド」を付け加えておくのも良いと思います。
+　白鍵盤の音が確実にできるようになったら、次は黒鍵盤の音をひとつずつ加えるなどの方法が現実的で論理的だと思います。
+　さらに上達すれば、調を選んで練習してはどうでしょうか。
+
+　３　採点などの機能は一切つけませんでした。
+　選んだ音があっているかどうかの判定は最低限行っていますが、得点や正解率の表示は行っていません。耳が主役のプログラムですから、できるだけ音の判定はご自分の耳で行うのが良いと思います。自分のペースでやりたいときにやりたいだけやるというのが長く続けるコツでしょう。
+
+　４　復習がしやすくなっています。
+　正しく聞き取れなかった音列を繰り返し聞くことができます。解答を入力している途中でも、間違いに気づけば、問題を繰り返して聞くことができます。スピードを変えて練習するのも良い方法だと思います。
+
+　５　音を楽譜で確かめられます（Python版で追加）。
+　問題と自分の答えを、左右の五線譜に書いて見比べることができます。調を選べば調号も付きます。聞いた音が楽譜のどこに書かれるかを毎回目で確かめることで、聴音と読譜が結びついてゆくと思います。
+
+
+C　プログラムの使い方（の提案）
+　使い方は基本的には使う人の自由で良いのですが、、、、
+
+　　１　まず、練習の課題の音を決めます。鍵盤をマウスで右クリックすると、その音を問題に使うかどうかを切り替えられます。●印の付いた鍵盤の音が問題に出ます。灰色の鍵盤の音は、鳴らすことはできますが、問題には出ません。
+　　　　始めの設定は「ドレミファソラシド」になっていますが、全く始めての方は「ドレミ」または「ドレミファソ」くらいにするのが良いでしょう。
+　　　　「調」の一覧から調を選ぶと、その調の音階の８つの鍵盤がまとめて選ばれます。主音の鍵盤には、だいだい色の印が付きます。
+
+　　２　楽器の音色を「音色」の一覧から選びます。楽器に合わせて、五線譜の音部記号も変わります（チェロはヘ音記号、ヴィオラはハ音記号など）。音域は「音域」で１オクターブずつ変えられます。
+
+　　３　「鳴らしておく」のボタンを押し、しばらく耳鳴らしをします。このとき、「問題(M)」にチェックしておくと音名と楽譜が表示されます。慣れたら同じボタン「止める」で止めます。
+
+　　４　テンポと音の数（１～８）を実力と好みに応じて決め、「次の問題(N)」のボタンを押します。問題となる音列が鳴りますので、それを聞き取り、鍵盤を左クリックするか、キーボードを押すかで解答を入力します。「入力(I)」がチェックされていないときは練習と考え、解答は入力されません。
+　　　　「休符」をチェックすると、１音１音の間に休符が入ります。この間に歌ったり、楽器でなぞったりするのも練習になるかもしれません。
+　　　　「出題の前に主音」をチェックすると、毎回、主音を聞いてから問題が鳴ります。主音からの距離で音を聞き取る（相対音感の）練習になります。「主音を鳴らす(C)」で、いつでも主音を聞くこともできます。
+
+　　５　解答がチェックされ、各音に、正解ならば●、間違っていれば×が表示されます。右の五線譜には、正解の音が緑、間違った音が赤で書かれます。
+　　　　間違いに気づけば、解答の途中でも「もう一度(R)」のボタンを押し、再挑戦してみてください（それまでの答えは消えます）。
+　　　　答え合わせのときは、M キーで問題の音名と楽譜を表示して見比べてみてください。
+
+　　６　一定の成果が感じられれば大成功。後は、気長に少しずつ続けてください。
+
+　　キー操作のまとめ
+　　　N（F2）：次の問題　　R（F4）：もう一度　　C：主音を鳴らす
+　　　M：問題の表示　　I：入力のオン・オフ　　F1：この使い方
+　　　鍵盤：白鍵 A S D F G H J K L ;　　黒鍵 W E T Y U O P
+　　　（キーで弾くときは、日本語入力をオフ（半角英数）にしてください）
+
+
+Ｄ　提案
+　　１　管楽器（弦楽器）奏者、声楽のための練習
+　　「楽譜を見ずに、耳で音を判断して、正確な音程で発音する」練習に利用できるのではないでしょうか。
+　　練習の対象音を３つから５つくらいにしぼります。テンポを遅くして、「休符」を入れます。オクターブ下に基音となる低音を入れます。
+　　「鳴らしておく」のボタンを押し、音を聞き、直後に自分の楽器で音を出すか、歌います。基音が鳴ったときは休みます。これを集中力の続く限り繰り返します。
+
+　　２　環境音として耳を慣らす
+　　環境音として、小音量で鳴らしておき、音に慣れてしまおうというものです。
+　　作者が具体的に使っている設定は以下の通りです。
+　　使用する音　低い「ラミ」と１オクターブとばして高い「ラシドレミ」
+　　音色　Pad2(warm)  Fx3(crystal)など
+　　テンポ　ゆっくり
+　　「鳴らしておく」のボタンを押します。その日の気分で音を若干入れ替えます。
+
+　　３　偶然性を伴う作曲
+　　これは、半ば冗談ですが、、、、
+　　音を録音できるツールを用意しておき、「鳴らしておく」のボタンを押します。音列や、テンポ、音色を随時、赴くままに変えて行き、それを記録します。どんな音が出るかはランダムですが、ある程度はコントロールできます。聞いている音をもとに、それに何か味付けを考えフィードバックしてやって行くと意外と面白い曲ができます。あとから、録音を編集したり、楽譜に書き起こしても良いでしょう。
+
+
+Ｅ　念のため
+　　１　このプログラムは MIT ライセンスで公開しているフリーソフトです。どなたでも自由に使用・複製・改変・再配布できます。再配布の際は、著作権表示とライセンスの文章を残してください。
+
+　　２　このプログラムをお使いになって、万一なんらかの損害が生じても、作者は一切の責任を持ちません。ご自分の責任の範囲でお使いください。
+
+　　３　不具合や改良のご提案は、GitHub のページ（Issues）でお知らせください。
+
+　　原作：Solfege（2002年、Delphi版）作者 Y. Katayama
+　　Python版・ブラウザー版：2026年 Y. Katayama（作成にあたり Anthropic の AI「Claude」の支援を受けました）
+　　Copyright (c) 2002, 2026 Y. Katayama
+</script>
+<script type="text/plain" id="help-en">Thank you for using Easy Solfege (browser version).
+
+[Sight-singing]
+  - Choose “Sight-singing” on the first screen. When a score appears, sing it yourself first. “Tonic” and “First note” play a starting pitch.
+  - Press “Sing (microphone)” to let the app hear your voice. Sing from the note in the blue box: a matched note turns green; if you hold a different pitch it turns red, and a red circle shows the pitch you sang.
+  - The meter shows how far your voice is from the target. The green zone is the tolerance (10–50% of a semitone, in Settings).
+  - “Hear answer” plays the correct notes. Give yourself a verdict with ○ △ ×; nothing is saved.
+  - Men singing an octave lower can keep “Accept other octaves” on.
+  - Leap size, starting and ending on the tonic, the clef and note names are in Settings.
+
+[Using the browser version and phones]
+  - Tap a key to play it. To choose which notes are used in questions, press “Choose question notes” below the keyboard and tap keys (press it again to finish). A long press on a key also works.
+  - On a computer, right-click and the keyboard shortcuts (A W S E D F …, N R C M I) work as in the desktop version.
+  - The first note may take a moment while the sound data loads.
+  - Your settings are saved in this browser and restored next time.
+
+
+A  Why this program was made
+  The author is an amateur musician who started playing an instrument late in life, and so has no "musical ear" to speak of. I have no wish to chase perfect pitch. Still, I must confess to admiring — and envying — people who can hear a beautiful melody, remember it at once, and immediately write it down or play it.
+  Somehow I wanted to be able to catch notes at the speed of real music. I tried many methods, but none brought the results I hoped for. Wondering whether there might be an easier practice method that I could actually keep up, I made this program (2002, Delphi version).
+  In 2026 it was rewritten in Python, adding a staff display, key selection and a tonic reference tone.
+
+
+B  Features
+  1  You can choose any sound for listening.
+  Any of the 128 General MIDI instruments can be used. You can also let your favourite instrument play quietly for a long time, like ambient music, so that your ears get used to the notes naturally.
+
+  2  You choose which notes are used for practice.
+  For someone just beginning to train their ear, telling all the notes apart from the start is very hard, and forcing it only leads to confusion.
+  Start with just Do–Re–Mi (C–D–E). When you can tell them apart reliably, add Fa (F). Adding a low Do (C) is also a good idea.
+  Once the white keys are secure, add the black keys one at a time. This is both realistic and logical.
+  When you have progressed further, try choosing a key and practising in it.
+
+  3  There is no scoring.
+  The program only shows whether each note was right or wrong; it does not show scores or percentages. Your ears are the star of this program, so it is best to judge the notes with your own ears as much as possible. Practising at your own pace, whenever and for as long as you like, is the secret of keeping at it.
+
+  4  Reviewing is easy.
+  You can replay a sequence you could not catch as many times as you like — even in the middle of entering your answer. Changing the tempo is another good way to practise.
+
+  5  You can check the notes on a staff (new in the Python version).
+  The question and your answer are written on two staves, side by side, so you can compare them. If you choose a key, the key signature is shown too. Seeing where each note you hear is written on the staff, every time, helps connect listening with reading music.
+
+
+C  How to use it (a suggestion)
+  Basically you may use it however you like, but...
+
+    1  First decide which notes to practise. Right-click a key on the keyboard to switch whether that note is used in questions. Keys marked with a dot (●) are used in questions. Grey keys can still be played, but are not used in questions.
+       The initial setting is C D E F G A B C. If you are a complete beginner, C D E or C D E F G is a good place to start.
+       Choosing a key from the "Key" list selects the eight notes of that scale at once. The tonic key is marked with an orange dot.
+
+    2  Choose a sound from the "Sound" list. The clef on the staves changes to suit the instrument (bass clef for cello, alto clef for viola, and so on). Use "Range" to move up or down by octaves.
+
+    3  Press "Keep playing" and listen for a while to warm up your ears. If "Question (M)" is checked, the note names and the staff are shown. When you are ready, press the same button ("Stop") to stop.
+
+    4  Set the tempo and the number of notes (1–8) to suit your level and taste, then press "Next (N)". The question is played; listen to it and enter your answer by left-clicking the keyboard or pressing keys on the computer keyboard. When "Input (I)" is not checked, it is treated as practice and no answer is recorded.
+       If "Rests" is checked, a rest is inserted between notes. Singing or playing along during these rests is also good practice.
+       If "Tonic first" is checked, the tonic is played before each question. This trains you to hear notes by their distance from the tonic (relative pitch). You can also press "Tonic (C)" at any time.
+
+    5  Your answer is checked: ● for a right note, × for a wrong one. On the right-hand staff, right notes are written in green and wrong notes in red.
+       If you notice a mistake, press "Repeat (R)" — even halfway through your answer — and try again (your previous answer is cleared).
+       When checking, press M to show the names and staff of the question and compare.
+
+    6  If you feel some progress, that is a great success. After that, keep going, patiently and a little at a time.
+
+    Keyboard shortcuts
+      N (F2): next question    R (F4): repeat    C: play the tonic
+      M: show the question     I: answer input on/off    F1: this help
+      Keyboard: white keys A S D F G H J K L ;   black keys W E T Y U O P
+      (When playing from the computer keyboard, use direct / half-width input mode.)
+
+
+D  Suggestions
+    1  Practice for wind and string players, and singers
+    This can be used to practise "judging a note by ear, without looking at the music, and producing it at the correct pitch".
+    Narrow the notes down to three to five. Slow the tempo and turn on "Rests". Add a low reference note an octave below.
+    Press "Keep playing", listen to each note, and immediately play it on your instrument or sing it. Rest when the reference note sounds. Repeat for as long as your concentration lasts.
+
+    2  Getting used to notes as ambient sound
+    The idea is to let it play quietly in the background so that your ears simply get used to the notes.
+    The settings the author actually uses are:
+    Notes: low A and E, and — skipping an octave — high A B C D E
+    Sound: Pad 2 (warm), FX 3 (crystal), etc.
+    Tempo: slow
+    Press "Keep playing". Change a few notes depending on the mood of the day.
+
+    3  Composition by chance
+    This is half a joke, but...
+    Prepare a tool that can record the sound and press "Keep playing". Change the notes, tempo and sound whenever you feel like it, and record the result. Which notes come out is random, but you can control it to some extent. If you listen to what is playing and feed back some flavour of your own, surprisingly interesting music can come out. You can edit the recording afterwards, or write it down as a score.
+
+
+E  Notes
+    1  This program is free software published under the MIT License. Anyone may use, copy, modify and redistribute it freely. When redistributing, please keep the copyright notice and the license text.
+
+    2  The author accepts no responsibility for any damage that may result from using this program. Please use it at your own risk.
+
+    3  Please report problems or suggestions on the project's GitHub page (Issues).
+
+    Original: Solfege (2002, Delphi) by Y. Katayama
+    Python and browser versions: 2026, Y. Katayama (developed with the assistance of Anthropic's AI, Claude)
+    Copyright (c) 2002, 2026 Y. Katayama
+</script>
+<script>
+{
+// ===================== 言葉（日本語・英語） =====================
+const T = {
+ ja:{sub:"大人になってから音楽を始めた人のための聴音練習",help:"使い方",about:"このソフトは？",prompt:"鍵盤を弾いてみてください",
+  selmode:"出題する音を選ぶ",selmodeOn:"選択中：鍵盤をタップ",hint:"右クリック（スマホは「出題する音を選ぶ」）で出題に使う音を切り替え",
+  practice:"練習",next:"次の問題(N)",repeat:"もう一度(R)",count:"音数",rest:"休符",tempo:"テンポ",tonic:"主音を鳴らす(C)",tonicFirst:"出題の前に主音",
+  check:"答え合わせ",q:"問題(M)",a:"解答",c:"合否",input:"入力(I)　鍵盤を弾くと答えとして記録",key:"調（選ぶとその音階を出題）",sound:"音色",
+  keep:"鳴らしておく",stop:"止める",range:"音域",ranges:["さらに低い","低音","中音","高音","さらに高い"],
+  staffQ:"問題の楽譜",staffA:"解答の楽譜（正解は緑・まちがいは赤）",hidden:"（表示しない）",need:"出題に使う音を選んでください（右クリック、または「出題する音を選ぶ」）。",
+  loading:"音色を読み込んでいます… {n}",ready:"",synth:"簡易音源で鳴らしています（音色データを読み込めない環境のため）",
+  keyinfo:"{name}　主音 {tonic}",choose:"練習を選んでください",ear:"聴音練習",earSub:"聞いて、音の名前を当てる",sing:"視唱練習",singSub:"楽譜を見て、歌う",mode:"練習の切り替え",
+  tabSing:"視唱",tabSet:"設定",sgTonic:"主音",sgFirst:"最初の音",sgListen:"正解を聴く",micStart:"歌う（マイク）",micStop:"マイクを止める",sgNext:"次の問題",sgRetry:"もう一度歌う",
+  judge:"自分の判定",tally:"今回の記録",sgOpt:"視唱の設定",sgCount:"音数",sgTempo:"テンポ",sgLeap:"音の跳び幅",sgTol:"許容するずれ",sgClef:"音部記号",sgStart:"主音で始める",sgEnd:"主音で終わる",
+  sgOct:"オクターブ違いも正解",sgLab:"階名を表示",leaps:["2度まで","3度まで","5度まで","オクターブまで","制限なし"],tolFmt:"半音の{p}%（±{p}セント）",clefs:["楽器に合わせる","ト音記号","ヘ音記号"],
+  target:"目標",now:"いま",low:"低い",high:"高い",sgPress:"「次の問題」を押すと楽譜が出ます",micHint:"青い枠の音から順に歌ってください",micNG:"マイクを使えませんでした。ブラウザーでマイクを許可してください（このプレビュー画面では使えません）。",
+  allOk:"全部の音が合いました",done:"最後まで歌いました。赤い音をもう一度確かめましょう",needSing:"出題に使う音を、設定の鍵盤か調で選んでください",tab1:"練習",tab2:"楽譜・設定",freeKey:"（自分で選んだ音）",letters:["ド","レ","ミ","ファ","ソ","ラ","シ"],helpTitle:"Easy Solfege　使い方",aboutTitle:"このソフトは？",
+  aboutBody:"Easy Solfege（ブラウザー版）\n\n原作：Solfege（2002年、Delphi版）　作者 Y. Katayama\nPython版・ブラウザー版：2026年　Y. Katayama\n作成にあたり Anthropic の AI「Claude」の支援を受けました。\n\n音色：FluidR3 GM サウンドフォント（midi-js-soundfonts）\nMIT License　Copyright (c) 2002, 2026 Y. Katayama",
+  keys:["ハ長調　C-dur","変ニ長調　Des-dur","ニ長調　D-dur","変ホ長調　Es-dur","ホ長調　E-dur","ヘ長調　F-dur","嬰ヘ長調　Fis-dur","ト長調　G-dur","変イ長調　As-dur","イ長調　A-dur","変ロ長調　B-dur","ロ長調　H-dur",
+   "ハ短調　c-moll","嬰ハ短調　cis-moll","ニ短調　d-moll","変ホ短調　es-moll","ホ短調　e-moll","ヘ短調　f-moll","嬰ヘ短調　fis-moll","ト短調　g-moll","嬰ト短調　gis-moll","イ短調　a-moll","変ロ短調　b-moll","ロ短調　h-moll"]},
+ en:{sub:"Ear training for people who started music later in life",help:"How to use",about:"About",prompt:"Try playing the keyboard",
+  selmode:"Choose question notes",selmodeOn:"Choosing: tap the keys",hint:"Right-click (on a phone, “Choose question notes”) to use or not use a note in questions",
+  practice:"Practice",next:"Next (N)",repeat:"Repeat (R)",count:"Notes",rest:"Rests",tempo:"Tempo",tonic:"Tonic (C)",tonicFirst:"Tonic first",
+  check:"Check",q:"Question (M)",a:"Answer",c:"Result",input:"Input (I)  record the keys you play as answers",key:"Key (selects its scale)",sound:"Sound",
+  keep:"Keep playing",stop:"Stop",range:"Range",ranges:["Lowest","Low","Middle","High","Highest"],
+  staffQ:"Question",staffA:"Answer (green = right, red = wrong)",hidden:"(hidden)",need:"Choose the notes used in questions (right-click, or “Choose question notes”).",
+  loading:"Loading sound… {n}",ready:"",synth:"Using a simple built-in sound (the sound data could not be loaded here)",
+  keyinfo:"{name}   tonic {tonic}",choose:"Choose your practice",ear:"Ear training",earSub:"Listen and name the notes",sing:"Sight-singing",singSub:"Read the score and sing",mode:"Switch practice",
+  tabSing:"Sing",tabSet:"Settings",sgTonic:"Tonic",sgFirst:"First note",sgListen:"Hear answer",micStart:"Sing (microphone)",micStop:"Stop microphone",sgNext:"Next",sgRetry:"Sing again",
+  judge:"Your verdict",tally:"This session",sgOpt:"Sight-singing settings",sgCount:"Notes",sgTempo:"Tempo",sgLeap:"Largest leap",sgTol:"Tolerance",sgClef:"Clef",sgStart:"Start on tonic",sgEnd:"End on tonic",
+  sgOct:"Accept other octaves",sgLab:"Show note names",leaps:["2nd","3rd","5th","Octave","No limit"],tolFmt:"{p}% of a semitone (±{p} cents)",clefs:["Follow instrument","Treble clef","Bass clef"],
+  target:"Target",now:"Now",low:"low",high:"high",sgPress:"Press “Next” to show a score",micHint:"Sing from the note in the blue box",micNG:"The microphone could not be used. Allow it in your browser (it does not work in this preview).",
+  allOk:"Every note matched",done:"Finished. Check the red notes again",needSing:"Choose the notes to use with the settings keyboard or a key",tab1:"Practice",tab2:"Score & settings",freeKey:"(notes I chose)",letters:["C","D","E","F","G","A","B"],helpTitle:"Easy Solfege — How to use",aboutTitle:"About Easy Solfege",
+  aboutBody:"Easy Solfege (browser version)\n\nOriginal: Solfege (2002, Delphi) by Y. Katayama\nPython and browser versions: 2026, Y. Katayama\nDeveloped with the assistance of Anthropic's AI, Claude.\n\nSounds: FluidR3 GM soundfont (midi-js-soundfonts)\nMIT License  Copyright (c) 2002, 2026 Y. Katayama",
+  keys:["C major","D♭ major","D major","E♭ major","E major","F major","F♯ major","G major","A♭ major","A major","B♭ major","B major",
+   "C minor","C♯ minor","D minor","E♭ minor","E minor","F minor","F♯ minor","G minor","G♯ minor","A minor","B♭ minor","B minor"]}
+};
+const GM = ['AcousticGrandPiano','BrightAcousticPiano','ElectricGrandPiano','Honky-tonkPiano','ElectricPiano1','ElectricPiano2','Harpsichord','Clavi','Celesta','Glockenspiel','MusicBox','Vibraphone','Marimba','Xylophone','TubularBells','Dulcimer','DrawbarOrgan','PercussiveOrgan','RockOrgan','ChurchOrgan','ReedOrgan','Accordion','Harmonica','TangoAccordion','AcousticGuitar(nylon)','AcousticGuitar(steel)','ElectricGuitar(jazz)','ElectricGuitar(clean)','ElectricGuitar(muted)','OverdrivenGuitar','DistortionGuitar','GuitarHarmonics','AcousticBass','ElectricBass(finger)','ElectricBass(pick)','FretlessBass','SlapBass1','SlapBass2','SynthBass1','SynthBass2','Violin','Viola','Cello','Contrabass','TremoloStrings','PizzicatoStrings','OrchestralHarp','Timpani','StringEnsemble1','StringEnsemble2','SynthStrings1','SynthStrings2','ChoirAahs','VoiceOohs','SynthVoice','OrchestraHit','Trumpet','Trombone','Tuba','MutedTrumpet','FrenchHorn','BrassSection','SynthBrass1','SynthBrass2','SopranoSax','AltoSax','TenorSax','BaritoneSax','Oboe','EnglishHorn','Bassoon','Clarinet','Piccolo','Flute','Recorder','PanFlute','BlownBottle','Shakuhachi','Whistle','Ocarina','Lead1(square)','Lead2(sawtooth)','Lead3(calliope)','Lead4(chiff)','Lead5(charang)','Lead6(voice)','Lead7(fifths)','Lead8(bass+lead)','Pad1(newage)','Pad2(warm)','Pad3(polysynth)','Pad4(choir)','Pad5(bowed)','Pad6(metallic)','Pad7(halo)','Pad8(sweep)','Fx1(rain)','Fx2(soundtrack)','Fx3(crystal)','Fx4(atmosphere)','Fx5(brightness)','Fx6(goblins)','Fx7(echoes)','Fx8(sci-fi)','Sitar','Banjo','Shamisen','Koto','Kalimba','Bagpipe','Fiddle','Shanai','TinkleBell','Agogo','SteelDrums','Woodblock','Taiko','MelodicTom','SynthDrum','ReverseCymbal','GuitarFretNoise','BreathNoise','Seashore','BirdTweet','TelephoneRing','Helicopter','Applause','Gunshot'];
+// midi-js-soundfonts のファイル名（GM番号順）
+const SF = 'acoustic_grand_piano bright_acoustic_piano electric_grand_piano honkytonk_piano electric_piano_1 electric_piano_2 harpsichord clavinet celesta glockenspiel music_box vibraphone marimba xylophone tubular_bells dulcimer drawbar_organ percussive_organ rock_organ church_organ reed_organ accordion harmonica tango_accordion acoustic_guitar_nylon acoustic_guitar_steel electric_guitar_jazz electric_guitar_clean electric_guitar_muted overdriven_guitar distortion_guitar guitar_harmonics acoustic_bass electric_bass_finger electric_bass_pick fretless_bass slap_bass_1 slap_bass_2 synth_bass_1 synth_bass_2 violin viola cello contrabass tremolo_strings pizzicato_strings orchestral_harp timpani string_ensemble_1 string_ensemble_2 synth_strings_1 synth_strings_2 choir_aahs voice_oohs synth_choir orchestra_hit trumpet trombone tuba muted_trumpet french_horn brass_section synth_brass_1 synth_brass_2 soprano_sax alto_sax tenor_sax baritone_sax oboe english_horn bassoon clarinet piccolo flute recorder pan_flute blown_bottle shakuhachi whistle ocarina lead_1_square lead_2_sawtooth lead_3_calliope lead_4_chiff lead_5_charang lead_6_voice lead_7_fifths lead_8_bass_lead pad_1_new_age pad_2_warm pad_3_polysynth pad_4_choir pad_5_bowed pad_6_metallic pad_7_halo pad_8_sweep fx_1_rain fx_2_soundtrack fx_3_crystal fx_4_atmosphere fx_5_brightness fx_6_goblins fx_7_echoes fx_8_scifi sitar banjo shamisen koto kalimba bagpipe fiddle shanai tinkle_bell agogo steel_drums woodblock taiko_drum melodic_tom synth_drum reverse_cymbal guitar_fret_noise breath_noise seashore bird_tweet telephone_ring helicopter applause gunshot'.split(' ');
+const SF_BASES = ['https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/FluidR3_GM/','https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/'];
+
+// ===================== 音楽のデータ（デスクトップ版と同じ） =====================
+const KEYS=[[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1],[10,1],[11,1],[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0]]; // [主音, 長調?]
+const TONIC_SPELL=[[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,0],[5,-1],[5,0],[6,-1],[6,0],[0,0],[0,1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[6,-1],[6,0]];
+const NATURAL=[0,2,4,5,7,9,11], MAJOR=[0,2,4,5,7,9,11,12], MINOR=[0,2,3,5,7,8,10,12];
+const SHARP_SPELL=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]];
+const FLAT_SPELL=[[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[4,-1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
+const ACC={1:'♯','-1':'♭',0:'♮',2:'𝄪','-2':'𝄫'};
+const SHARP_SIG=[38,35,39,36,33,37,34], FLAT_SIG=[34,37,33,36,32,35,31], SHARP_ORDER=[3,0,4,1,5,2,6], FLAT_ORDER=[6,2,5,1,4,0,3];
+const CLEFS={treble:{bottom:30,shift:0,g:'𝄞',size:44,center:4},alto:{bottom:24,shift:-7,g:'𝄡',size:32,center:4},bass:{bottom:18,shift:-14,g:'𝄢',size:30,center:6}};
+const BASS_P=new Set([32,33,34,35,36,37,38,39,42,43,47,57,58,70]), ALTO_P=new Set([41]), AUTO_P=new Set([0,1,2,3,4,5,6,7,16,17,18,19,20,21,22,23,46]);
+const GERMAN=['c','cis','d','dis','e','f','fis','g','gis','a','ais','h'], ENG=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const SOLFA=['ド','ド♯','レ','レ♯','ミ','ファ','ファ♯','ソ','ソ♯','ラ','ラ♯','シ'];
+const SHIFTS=[-24,-12,0,12,24];
+const KEYMAP={a:60,w:61,s:62,e:63,d:64,f:65,t:66,g:67,y:68,h:69,u:70,j:71,k:72,o:73,l:74,p:75,';':76};
+
+// 鍵盤（a0 = MIDI 57 から白鍵21・黒鍵14。寸法は Delphi 版のフォームと同じ）
+const KB=[]; {let n=57; const step={0:2,2:2,4:1,5:2,7:2,9:2,11:1}; for(let i=0;i<21;i++){const x=62+i*24; KB.push({n,black:false,x}); if([9,0,2,5,7].includes(n%12)&&i<20) KB.push({n:n+1,black:true,x:x+16}); n+=step[n%12];}}
+
+// ===================== 状態 =====================
+const S={mode:'ear',lang:'ja',sel:new Set([60,62,64,65,67,69,71,72]),shift:0,prog:0,key:0,keyChosen:false,tonicPc:0,ref:60,
+  question:[],answers:[],continuous:false,selMode:false,sounding:new Map(),timer:null,playing:null,queue:[]};
+const $=id=>document.getElementById(id); const phone=matchMedia('(max-width:700px)');
+const tr=(k,v)=>{let s=T[S.lang][k]; if(v) for(const x in v) s=s.replace('{'+x+'}',v[x]); return s};
+function save(){try{localStorage.setItem('easySolfege',JSON.stringify({lang:S.lang,sel:[...S.sel],shift:S.shift,prog:S.prog,key:S.key,keyChosen:S.keyChosen,
+  count:$('count').value,tempo:$('tempo').value,rest:$('rest').checked,tonicFirst:$('tonicFirst').checked,mode:S.mode,sg:Object.fromEntries(['sgCount','sgTempo','sgLeap','sgTol','sgClef','sgStart','sgEnd','sgOct','sgLab'].map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]))}))}catch(e){}}
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem('easySolfege')||'null')}catch(e){}
+  S.lang=(d&&d.lang)||((navigator.language||'').toLowerCase().startsWith('ja')?'ja':'en'); if(!d) return;
+  if(Array.isArray(d.sel)) S.sel=new Set(d.sel.map(Number)); S.shift=+d.shift||0; S.prog=+d.prog||0;
+  if(d.keyChosen){S.key=+d.key||0;S.keyChosen=true;applyKey(false)}
+  if(d.count) $('count').value=d.count; if(d.tempo) $('tempo').value=d.tempo; $('rest').checked=!!d.rest; $('tonicFirst').checked=!!d.tonicFirst; S.lastMode=d.mode; S.sgSaved=d.sg||{};}
+
+// ===================== 音（ブラウザーの Web Audio） =====================
+let ctx=null; const bank={}; let synthOnly=false;
+function audio(){if(!ctx){const A=window.AudioContext||window.webkitAudioContext; ctx=new A();} if(ctx.state==='suspended') ctx.resume(); return ctx;}
+const FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+function loadProgram(p){ // midi-js-soundfonts の音色データを <script> で読み込む（読めなければ簡易音源）
+  if(bank[p]) return; bank[p]={data:null,buf:{},state:'loading'}; status(tr('loading',{n:GM[p]}));
+  const tryBase=i=>{ if(i>=SF_BASES.length){bank[p].state='synth'; synthOnly=true; status(tr('synth')); return;}
+    const s=document.createElement('script'); s.src=SF_BASES[i]+SF[p]+'-mp3.js';
+    s.onload=()=>{const d=window.MIDI&&MIDI.Soundfont&&MIDI.Soundfont[SF[p]]; if(d){bank[p].data=d;bank[p].state='ok'; if(p===S.prog) status(tr('ready'));} else tryBase(i+1)};
+    s.onerror=()=>tryBase(i+1); document.head.appendChild(s); };
+  tryBase(0);
+}
+function status(t){$('status').textContent=t}
+function getBuffer(p,m){const b=bank[p]; if(!b||b.state!=='ok') return Promise.resolve(null); if(b.buf[m]) return b.buf[m];
+  const uri=b.data[FL[m%12]+(Math.floor(m/12)-1)]; if(!uri) return Promise.resolve(null);
+  const bin=atob(uri.split(',')[1]); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+  b.buf[m]=new Promise(res=>audio().decodeAudioData(u.buffer,res,()=>res(null))); return b.buf[m];}
+function synthVoice(p,m){ // 楽器の仲間ごとに、波形・立ち上がり・減衰を変えた簡易音源
+  const c=audio(),f=440*Math.pow(2,(m-69)/12),g=c.createGain(),o=c.createOscillator(),flt=c.createBiquadFilter(),t=c.currentTime;
+  let type='triangle',a=.01,peak=.5,dec=1.2,sus=0,cut=4000;
+  if(p<8||(p>=24&&p<40)||p>=104){type='triangle';dec=p<8?1.6:1.0}
+  else if(p<16){type='sine';dec=2.2}
+  else if(p<24){type='square';a=.02;sus=.35;cut=2500;peak=.3}
+  else if(p<56){type='sawtooth';a=.08;sus=.4;cut=2200;peak=.35}
+  else if(p<64){type='sawtooth';a=.03;sus=.45;cut=3000;peak=.35}
+  else if(p<80){type=p>=72?'sine':'square';a=.05;sus=.5;cut=2000;peak=.35}
+  else if(p<88){type='square';a=.01;sus=.4;cut=3500;peak=.25}
+  else{type='sawtooth';a=.35;sus=.45;cut=1400;peak=.3}
+  o.type=type;o.frequency.value=f;flt.type='lowpass';flt.frequency.value=cut;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setTargetAtTime(sus*peak,t+a,dec/3);
+  o.connect(flt).connect(g).connect(c.destination);o.start(t);return{g,o};}
+function noteOn(m){const c=audio(),p=S.prog; loadProgram(p);
+  const v={g:null,src:null,off:false};
+  getBuffer(p,m).then(buf=>{ if(v.off) return;
+    if(buf){const src=c.createBufferSource(),g=c.createGain();src.buffer=buf;g.gain.value=.8;src.connect(g).connect(c.destination);src.start();v.g=g;v.src=src}
+    else if(!bank[p]||bank[p].state!=='loading'){const s=synthVoice(p,m);v.g=s.g;v.src=s.o}});
+  return v;}
+function noteOff(v){if(!v) return; v.off=true; if(v.g){const t=audio().currentTime; v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0,t,.06); try{v.src.stop(t+.4)}catch(e){}}}
+
+// ===================== 音名とつづり =====================
+function keySpelling(){const [tonic,major]=KEYS[S.key],[l0]=TONIC_SPELL[S.key],steps=(major?MAJOR:MINOR).slice(0,7),scale={},sig={};
+  steps.forEach((st,i)=>{const pc=(tonic+st)%12,l=(l0+i)%7,alt=((pc-NATURAL[l]+6)%12+12)%12-6; scale[pc]=[l,alt]; if(alt) sig[l]=alt});
+  return{scale,sig};}
+function spell(m){const {scale,sig}=keySpelling(),pc=((m%12)+12)%12; let l,alt;
+  if(scale[pc]) [l,alt]=scale[pc]; else {const flats=Object.values(sig).some(v=>v<0); [l,alt]=(flats?FLAT_SPELL:SHARP_SPELL)[pc];}
+  return{l,alt,sig};}
+const accTxt=a=>({1:'♯','-1':'♭',2:'𝄪','-2':'𝄫'})[a]||'';
+const spelled=m=>{const {l,alt}=spell(m);return T[S.lang].letters[l]+accTxt(alt)};
+function tonicName(m){const {l,alt}=spell(m),nat=m-alt;
+  if(S.lang==='ja'){let b='cdefgah'[l]; if(alt===1) b+='is'; else if(alt===-1) b={e:'es',a:'as',h:'b'}[b]||b+'es'; return b+(Math.floor(nat/12)-4)}
+  return spelled(m)+(Math.floor(nat/12)-1);}
+function describe(m){return S.lang==='ja'?`${GERMAN[m%12]}${Math.floor((m-48)/12)}   ${SOLFA[m%12]}   （MIDI ${m}）`:`${ENG[m%12]}${Math.floor(m/12)-1}   (MIDI ${m})`}
+
+// ===================== 鍵盤の描画と操作 =====================
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs) e.setAttribute(k,attrs[k]);if(parent) parent.appendChild(e);return e}
+const kb=$('kb'),keyEls={};
+function drawKeyboard(){kb.innerHTML='';const kh=phone.matches?1.5:1,WH=113*kh,BH=65*kh;const caps={};for(const k in KEYMAP) caps[KEYMAP[k]]=k.toUpperCase();
+  for(const k of [...KB].sort((a,b)=>a.black-b.black)){const g=el('g',{'data-n':k.n},kb);
+    const r=k.black?el('rect',{x:k.x,y:8,width:17,height:BH,rx:2,stroke:'#333'},g):el('rect',{x:k.x,y:8,width:25,height:WH,rx:3,stroke:'#333'},g);
+    const dot=el('circle',{cx:k.x+(k.black?8.5:12.5),cy:k.black?8+BH-26:8+WH-28,r:k.black?3.5:4.5},g);
+    if(caps[k.n]) el('text',{x:k.x+(k.black?8.5:12.5),y:k.black?8+BH-10:8+WH-8,'text-anchor':'middle','font-size':8,fill:k.black?'#fff':'#555',class:'cap'},g).textContent=caps[k.n];
+    keyEls[k.n]={r,dot,black:k.black};}
+  $('hint').textContent=tr('hint');
+  paintKeys();}
+function paintKeys(){for(const n in keyEls){const k=keyEls[n],on=S.sel.has(+n);
+  k.r.setAttribute('fill',S.sounding.has(+n)?'#7fb8ff':k.black?(on?'#1c1c1c':'#a3a3a3'):(on?'#fff':'#cfcfcf'));
+  k.dot.setAttribute('fill',(+n)%12===S.tonicPc?'#e07b1f':'#2e9e5b');k.dot.style.display=on?'':'none';}}
+function press(n){if(S.sounding.has(n)) return; const m=n+S.shift; S.sounding.set(n,noteOn(m)); paintKeys(); $('info').textContent=describe(m);
+  if(S.mode==='ear'&&$('enter').checked&&!S.continuous&&S.question.length&&S.answers.length<S.question.length){S.answers.push(n);update()}}
+function release(n){const v=S.sounding.get(n); if(v===undefined) return; S.sounding.delete(n); noteOff(v); paintKeys();}
+function allOff(){for(const n of [...S.sounding.keys()]) release(n)}
+function toggleSel(n){S.sel.has(n)?S.sel.delete(n):S.sel.add(n); paintKeys(); drawStaves(); save();}
+let ptrKey=null,longT=null;
+kb.addEventListener('pointerdown',e=>{const g=e.target.closest('g[data-n]'); if(!g) return; const n=+g.dataset.n; e.preventDefault();
+  if(e.button===2) return; if(S.selMode){toggleSel(n);return}
+  ptrKey=n; press(n); longT=setTimeout(()=>{if(e.pointerType==='touch'){release(n);ptrKey=null;toggleSel(n)}},650);});
+const up=()=>{clearTimeout(longT); if(ptrKey!==null){release(ptrKey);ptrKey=null}};
+kb.addEventListener('pointerup',up); kb.addEventListener('pointercancel',up); kb.addEventListener('pointerleave',up);
+kb.addEventListener('contextmenu',e=>{e.preventDefault();const g=e.target.closest('g[data-n]'); if(g) toggleSel(+g.dataset.n)});
+$('selMode').onclick=()=>{S.selMode=!S.selMode;$('selMode').setAttribute('aria-pressed',S.selMode);$('selMode').textContent=tr(S.selMode?'selmodeOn':'selmode')};
+
+// ===================== 楽譜（五線譜） =====================
+function clef(){const p=S.prog; if(S.mode==='sing'){const c=$('sgClef').value; if(c==='treble'||c==='bass') return c;} if(BASS_P.has(p)) return'bass'; if(ALTO_P.has(p)) return'alto';
+  if(AUTO_P.has(p)){const h=[...S.sel].map(n=>n+S.shift).sort((a,b)=>a-b); return (h.length?h[h.length>>1]:60)<60?'bass':'treble'} return'treble'}
+function drawStaff(svg,notes,hidden,o={}){svg.innerHTML='';const C=CLEFS[clef()],B=98,H=5,y=s=>B-(s-C.bottom)*H;
+  for(let i=0;i<5;i++) el('line',{x1:10,x2:308,y1:B-i*10,y2:B-i*10,stroke:'#444','stroke-width':1},svg);
+  el('text',{x:32,y:B-C.center*H,'text-anchor':'middle','dominant-baseline':'central','font-size':C.size,'font-family':'"Noto Music","Segoe UI Symbol","Apple Symbols",serif',fill:'#222'},svg).textContent=C.g;
+  const {sig}=keySpelling(); let x=52;
+  for(const l of SHARP_ORDER) if(sig[l]===1){el('text',{x,y:y(SHARP_SIG[SHARP_ORDER.indexOf(l)]+C.shift),'text-anchor':'middle','dominant-baseline':'central','font-size':13,fill:'#222'},svg).textContent='♯';x+=8}
+  for(const l of FLAT_ORDER) if(sig[l]===-1){el('text',{x,y:y(FLAT_SIG[FLAT_ORDER.indexOf(l)]+C.shift)-2,'text-anchor':'middle','dominant-baseline':'central','font-size':13,fill:'#222'},svg).textContent='♭';x+=8}
+  if(hidden){el('text',{x:184,y:B+18,'text-anchor':'middle',fill:'#aaa','font-size':12},svg).textContent=tr('hidden');return}
+  const start=x+22,dx=Math.min(o.wide||32,(318-start-14)/Math.max(notes.length,1));
+  notes.forEach(([m,col],i)=>{const {l,alt,sig}=spell(m),st=(Math.floor((m-alt)/12)-1)*7+l,yy=y(st),cx=start+i*dx,top=C.bottom+8;
+    if(o.hl===i) el('rect',{x:cx-12,y:B-62,width:24,height:84,rx:5,fill:'#dbe8fb',stroke:'#2a6fd6'},svg);
+    if(o.labels) el('text',{x:cx,y:B+32,'text-anchor':'middle','font-size':10,fill:'#666'},svg).textContent=spelled(m);
+    const sg=o.sung&&o.sung[i]; if(sg){const s2=spell(sg.m),st2=(Math.floor((sg.m-s2.alt)/12)-1)*7+s2.l; el('circle',{cx:cx+13,cy:y(st2),r:4,fill:'none',stroke:'#d93025','stroke-width':1.6},svg);}
+    for(let s=C.bottom-2;s>=st;s-=2) el('line',{x1:cx-9,x2:cx+9,y1:y(s),y2:y(s),stroke:'#444'},svg);
+    for(let s=top+2;s<=st;s+=2) el('line',{x1:cx-9,x2:cx+9,y1:y(s),y2:y(s),stroke:'#444'},svg);
+    el('ellipse',{cx,cy:yy,rx:6,ry:4.3,fill:col,transform:`rotate(-20 ${cx} ${yy})`},svg);
+    const upStem=st<C.bottom+4; el('line',{x1:upStem?cx+5.5:cx-5.5,x2:upStem?cx+5.5:cx-5.5,y1:yy,y2:upStem?yy-30:yy+30,stroke:col,'stroke-width':1.3},svg);
+    const a=alt===(sig[l]||0)?'':ACC[alt]; if(a) el('text',{x:cx-14,y:yy,'text-anchor':'middle','dominant-baseline':'central','font-size':13,fill:col},svg).textContent=a;});}
+function drawStaves(single){const sh=S.shift;
+  const q=single!==undefined?[[single+sh,'#000']]:S.question.map(n=>[n+sh,'#000']);
+  const a=S.answers.map((n,i)=>[n+sh,$('showC').checked?(n===S.question[i]?'#1f9d55':'#d93025'):'#2a6fd6']);
+  drawStaff($('svgQ'),$('staffQ').checked?q:[],!$('staffQ').checked); drawStaff($('svgA'),$('staffA').checked?a:[],!$('staffA').checked); drawSing();}
+
+// ===================== 出題・再生・答え合わせ =====================
+const beat=()=>60000/+(S.mode==='sing'?$('sgTempo'):$('tempo')).value;
+function stopPlay(){clearTimeout(S.timer);S.timer=null;S.onIdx=null;S.onEnd=null;if(SG.playIdx>=0){SG.playIdx=-1;drawSing()}if(S.playing){noteOff(S.playing);S.playing=null}S.queue=[]}
+function playSeq(seq,onIdx,onEnd){stopPlay();audio();S.queue=[...seq];S.qi=0;S.onIdx=onIdx||null;S.onEnd=onEnd||null;S.timer=setTimeout(step,300)}
+function step(){let n;
+  if(S.continuous){if(!S.sel.size){toggleKeep();return} const c=[...S.sel]; n=c[Math.floor(Math.random()*c.length)];
+    if($('showQ').checked){$('outQ').textContent=spelled(n+S.shift); drawStaves(n)}}
+  else if(S.queue.length){n=S.queue.shift(); if(n===null){S.timer=setTimeout(step,beat());return} if(S.onIdx) S.onIdx(S.qi++);}
+  else{S.timer=null;const f=S.onEnd;S.onIdx=S.onEnd=null;if(f) f();return}
+  S.playing=noteOn(n+S.shift); S.timer=setTimeout(()=>{noteOff(S.playing);S.playing=null;S.timer=setTimeout(step,beat()*.1+($('rest').checked&&S.mode==='ear'?beat():0))},beat()*.9);}
+const withRef=q=>$('tonicFirst').checked?[S.ref,null,...q]:[...q];
+function next(){if(S.continuous) toggleKeep(); if(!S.sel.size){status(tr('need'));return}
+  const c=[...S.sel],cnt=Math.min(8,Math.max(1,+$('count').value||1)); $('count').value=cnt;
+  S.question=Array.from({length:cnt},()=>c[Math.floor(Math.random()*c.length)]); S.answers=[]; update(); playSeq(withRef(S.question));}
+function repeat(){if(S.question.length&&!S.continuous){S.answers=[];update();playSeq(withRef(S.question))}}
+function tonic(){if(!S.continuous) playSeq([S.ref])}
+function toggleKeep(){if(S.continuous){S.continuous=false;stopPlay();$('keepBtn').textContent=tr('keep');update()}
+  else{stopPlay();S.continuous=true;$('keepBtn').textContent=tr('stop');playSeq([])}}
+function update(){if(S.continuous) return;
+  $('outQ').textContent=$('showQ').checked?S.question.map(spelled).join('  '):'';
+  $('outA').textContent=$('showA').checked?S.answers.map(spelled).join('  '):'';
+  $('outC').textContent=$('showC').checked?S.answers.map((a,i)=>a===S.question[i]?'●':'×').join('   '):'';
+  drawStaves();}
+function applyKey(redraw=true){const [t,major]=KEYS[S.key],start=60+t; S.sel=new Set((major?MAJOR:MINOR).map(s=>start+s)); S.ref=start; S.tonicPc=t;
+  if(redraw){paintKeys();drawStaves();$('info').textContent=tr('keyinfo',{name:T[S.lang].keys[S.key],tonic:tonicName(start)});save()}}
+
+
+// ===================== 視唱練習 =====================
+const SG={mel:[],res:[],sung:[],cur:0,listening:false,stream:null,an:null,buf:null,raf:0,fr:0,hold:0,out:0,anchor:0,hist:[],quietUntil:0,playIdx:-1,tally:[]};
+const LEAPS={2:2,3:4,5:7,8:12,0:99}, TOLS=[10,20,25,30,40,50];
+function makeMelody(){const c=[...S.sel].sort((a,b)=>a-b); if(!c.length) return null;
+  const cnt=+$('sgCount').value,lim=LEAPS[$('sgLeap').value],tp=S.tonicPc,isT=n=>((n%12)+12)%12===tp,mel=[]; let prev;
+  for(let i=0;i<cnt;i++){let pool=c;
+    if(i===0){const t=c.filter(isT); if($('sgStart').checked&&t.length) pool=t;}
+    else{pool=c.filter(n=>Math.abs(n-prev)<=lim&&n!==prev); if(!pool.length) pool=c.filter(n=>Math.abs(n-prev)<=lim); if(!pool.length) pool=c;
+      if(i===cnt-1&&$('sgEnd').checked){const t=pool.filter(isT); if(t.length) pool=t;}}
+    prev=pool[Math.floor(Math.random()*pool.length)]; mel.push(prev);}
+  return mel;}
+function sgReset(){SG.res=SG.mel.map(()=>null);SG.sung=[];SG.cur=0;SG.hold=SG.out=0;SG.hist=[];
+  for(const b of document.querySelectorAll('.j')) b.classList.remove('on');}
+function sgNext(){stopPlay();const m=makeMelody(); if(!m){$('sgMsg').textContent=tr('needSing');return}
+  SG.mel=m; sgReset(); $('sgMsg').textContent=SG.listening?tr('micHint'):''; drawSing();}
+function sgRetry(){if(!SG.mel.length) return; stopPlay(); sgReset(); $('sgMsg').textContent=SG.listening?tr('micHint'):''; drawSing();}
+function sgListen(){if(!SG.mel.length) return; SG.quietUntil=Infinity;
+  playSeq(SG.mel,i=>{SG.playIdx=i;drawSing()},()=>{SG.playIdx=-1;SG.quietUntil=performance.now()+300;drawSing()});}
+function sgPlay(list){SG.quietUntil=Infinity; playSeq(list,null,()=>{SG.quietUntil=performance.now()+300});}
+function drawSing(){if(S.mode!=='sing') return;
+  const notes=SG.mel.map((n,i)=>[n+S.shift,SG.res[i]===true?'#1f9d55':SG.res[i]===false?'#d93025':'#000']);
+  const hl=SG.playIdx>=0?SG.playIdx:(SG.listening&&SG.cur<SG.mel.length?SG.cur:-1);
+  drawStaff($('svgS'),notes,false,{hl,labels:$('sgLab').checked,wide:34,sung:SG.sung.map(x=>x?{m:x+S.shift}:null)});
+  $('sgKey').textContent=S.keyChosen?T[S.lang].keys[S.key]:'';
+  $('sgInfo').textContent=SG.mel.length?'':tr('sgPress');
+  if(!SG.listening) drawTuner(null,null);}
+const fmtC=v=>(v>=0?'+':'−')+Math.abs(Math.round(v));
+function drawTuner(c,d){const s=$('tuner'); s.innerHTML=''; const tol=+$('sgTol').value,k=1.25,cx=150,ok=d!=null&&Math.abs(d)<=tol;
+  el('rect',{x:20,y:26,width:260,height:12,rx:6,fill:'#e9e4d8'},s);
+  el('rect',{x:cx-tol*k,y:26,width:2*tol*k,height:12,fill:'#bfe5cf'},s);
+  el('line',{x1:cx,x2:cx,y1:22,y2:42,stroke:'#1f9d55','stroke-width':2},s);
+  el('text',{x:20,y:54,'font-size':10,fill:'#888'},s).textContent='♭ '+tr('low');
+  el('text',{x:280,y:54,'font-size':10,fill:'#888','text-anchor':'end'},s).textContent=tr('high')+' ♯';
+  const tg=SG.mel[SG.cur];
+  if(tg!==undefined&&SG.listening) el('text',{x:20,y:14,'font-size':12,fill:'#2a6fd6'},s).textContent=tr('target')+'  '+spelled(tg+S.shift);
+  if(!SG.listening){el('text',{x:150,y:14,'font-size':11,fill:'#999','text-anchor':'middle'},s).textContent='🎤 —';return}
+  if(c==null) return;
+  const r=Math.round(c/100); el('text',{x:280,y:14,'font-size':12,fill:'#333','text-anchor':'end'},s).textContent=tr('now')+'  '+spelled(r)+' '+fmtC(c-r*100);
+  if(d!=null){const x=cx+Math.max(-100,Math.min(100,d))*k,col=ok?'#1f9d55':'#d93025';
+    el('path',{d:`M${x} 24 L${x-6} 16 L${x+6} 16Z`,fill:col},s); el('line',{x1:x,x2:x,y1:24,y2:40,stroke:col,'stroke-width':3},s);}}
+async function micToggle(){if(SG.listening){micStop();return}
+  try{const c=audio(); SG.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const src=c.createMediaStreamSource(SG.stream); SG.an=c.createAnalyser(); SG.an.fftSize=2048; src.connect(SG.an); SG.buf=new Float32Array(2048);
+    SG.listening=true; $('sgMic').setAttribute('aria-pressed','true'); $('sgMic').textContent=tr('micStop');
+    if(!SG.mel.length) sgNext(); $('sgMsg').textContent=tr('micHint'); drawSing(); loop();
+  }catch(e){micStop(); $('sgMsg').textContent=tr('micNG');}}
+function micStop(){SG.listening=false; cancelAnimationFrame(SG.raf); if(SG.stream) SG.stream.getTracks().forEach(t=>t.stop()); SG.stream=null;
+  $('sgMic').setAttribute('aria-pressed','false'); $('sgMic').textContent=tr('micStart'); drawSing();}
+function detect(buf,sr){const n=buf.length; let rms=0; for(let i=0;i<n;i++) rms+=buf[i]*buf[i]; if(Math.sqrt(rms/n)<0.012) return -1;
+  let r1=0,r2=n-1; for(let i=0;i<n/2;i++) if(Math.abs(buf[i])<.2){r1=i;break} for(let i=1;i<n/2;i++) if(Math.abs(buf[n-i])<.2){r2=n-i;break}
+  const b=buf.subarray(r1,r2),m=b.length,L=Math.min(m,Math.ceil(sr/65)),c=new Float32Array(L);
+  for(let i=0;i<L;i++){let s=0; for(let j=0;j<m-i;j++) s+=b[j]*b[j+i]; c[i]=s}
+  let d=0; while(d<L-1&&c[d]>c[d+1]) d++; let mx=-1,mp=-1; for(let i=d;i<L;i++) if(c[i]>mx){mx=c[i];mp=i}
+  if(mp<1||mp>=L-1||mx<c[0]*.45) return -1; const a=(c[mp-1]+c[mp+1]-2*c[mp])/2,bb=(c[mp+1]-c[mp-1])/2, T0=a?mp-bb/(2*a):mp, f=sr/T0;
+  return f>65&&f<1100?f:-1;}
+function loop(){if(!SG.listening) return; SG.raf=requestAnimationFrame(loop); if((++SG.fr)%2) return;
+  const now=performance.now(); if(S.timer||now<SG.quietUntil){SG.hist=[];SG.hold=SG.out=0;drawTuner(null,null);return}
+  SG.an.getFloatTimeDomainData(SG.buf); const f=detect(SG.buf,ctx.sampleRate);
+  if(f<0){SG.hist=[];SG.hold=SG.out=0;drawTuner(null,null);return}
+  SG.hist.push(f); if(SG.hist.length>5) SG.hist.shift(); const fm=[...SG.hist].sort((a,b)=>a-b)[SG.hist.length>>1];
+  judge(1200*Math.log2(fm/440)+6900,now);}
+function judge(c,now){const i=SG.cur; if(i>=SG.mel.length){drawTuner(c,null);return}
+  let d=c-(SG.mel[i]+S.shift)*100; if($('sgOct').checked) d=((d+600)%1200+1200)%1200-600;
+  const tol=+$('sgTol').value; drawTuner(c,d);
+  if(Math.abs(d)<=tol){SG.out=0; if(!SG.hold) SG.hold=now; else if(now-SG.hold>=350) mark(true,c,d);}
+  else{SG.hold=0; if(!SG.out||Math.abs(c-SG.anchor)>60){SG.out=now;SG.anchor=c} else if(now-SG.out>=1000) mark(false,c,d);}}
+function mark(ok,c,d){const i=SG.cur; SG.res[i]=ok;
+  SG.sung[i]=ok?null:($('sgOct').checked?SG.mel[i]+Math.round(d/100):Math.round(c/100)-S.shift);
+  SG.cur++; SG.hold=SG.out=0; SG.hist=[]; SG.quietUntil=performance.now()+250;
+  if(SG.cur>=SG.mel.length) $('sgMsg').textContent=tr(SG.res.every(x=>x)?'allOk':'done'); drawSing();}
+function fillSgOptions(){const L=T[S.lang],keep=id=>$(id).value;
+  const lv=keep('sgLeap')||'3',tv=keep('sgTol')||'30',cv=keep('sgClef')||'auto';
+  $('sgLeap').innerHTML=[2,3,5,8,0].map((v,i)=>`<option value="${v}">${L.leaps[i]}</option>`).join(''); $('sgLeap').value=lv;
+  $('sgTol').innerHTML=TOLS.map(p=>`<option value="${p}">${tr('tolFmt',{p}).replace('{p}',p)}</option>`).join(''); $('sgTol').value=tv;
+  $('sgClef').innerHTML=['auto','treble','bass'].map((v,i)=>`<option value="${v}">${L.clefs[i]}</option>`).join(''); $('sgClef').value=cv;}
+
+// 練習の切り替え（はじめの画面 → 聴音／視唱）
+function setMode(m){stopPlay(); if(SG.listening) micStop(); allOff(); S.mode=m; $('main').dataset.mode=m;
+  $('start').hidden=true; $('main').hidden=false; $('tabs').hidden=false; $('modeBtn').hidden=false;
+  const stage=document.querySelector('.stage');
+  if(m==='sing'){$('scr4').append($('pKey'),$('pSound'),stage)} else {$('scr1').prepend(stage);$('scr2').append($('pKey'),$('pSound'))}
+  showScr(1); applyLang(); save();}
+function showStart(){stopPlay(); if(SG.listening) micStop(); allOff(); $('start').hidden=false; $('main').hidden=true; $('tabs').hidden=true; $('modeBtn').hidden=true;
+  for(const b of ['goEar','goSing']) $(b).classList.toggle('last',(b==='goSing')===(S.mode==='sing')); window.scrollTo(0,0);}
+
+// ===================== 言葉の入れ替え =====================
+function applyLang(){const L=T[S.lang]; document.documentElement.lang=S.lang; $('lang').value=S.lang;
+  const map={subtitle:'sub',helpBtn:'help',aboutBtn:'about',t_practice:'practice',nextBtn:'next',repBtn:'repeat',t_count:'count',t_rest:'rest',t_tempo:'tempo',
+    tonicBtn:'tonic',t_tonicFirst:'tonicFirst',t_check:'check',t_q:'q',t_a:'a',t_c:'c',t_input:'input',t_key:'key',t_sound:'sound',t_range:'range',t_staffQ:'staffQ',t_staffA:'staffA'};
+  const ph=phone.matches;
+  for(const id in map) $(id).textContent=ph?L[map[id]].replace(/\s*\([A-Z]\)/,''):L[map[id]];
+  if(ph) $('t_input').textContent=S.lang==='ja'?'入力（鍵盤を弾くと答えに記録）':'Input (keys you play are answers)';
+  if(ph){$('helpBtn').textContent='？';$('tonicBtn').textContent=S.lang==='ja'?'主音':'Tonic';$('aboutBtn').textContent='ⓘ';$('t_tonicFirst').textContent=S.lang==='ja'?'先に主音':'Tonic first';$('t_key').textContent=S.lang==='ja'?'調':'Key';$('t_staffA').textContent=S.lang==='ja'?'解答の楽譜（緑＝正解・赤＝まちがい）':'Answer (green right, red wrong)';}
+  $('helpBtn').title=L.help;$('aboutBtn').title=L.about;
+  $('rangeSel').innerHTML=L.ranges.map((r,i)=>`<option value="${SHIFTS[i]}">${r}</option>`).join('');$('rangeSel').value=S.shift;
+  for(const e of document.querySelectorAll('[data-t]')) e.textContent=L[e.dataset.t]; fillSgOptions();
+  $('modeBtn').textContent=ph?'⇄':L.mode; $('modeBtn').title=L.mode; $('sgMic').textContent=L[SG.listening?'micStop':'micStart'];
+  $('tab1').textContent=S.mode==='sing'?L.tabSing:L.tab1;$('tab2').textContent=S.mode==='sing'?L.tabSet:L.tab2;
+  $('keepBtn').textContent=L[S.continuous?'stop':'keep']; $('selMode').textContent=L[S.selMode?'selmodeOn':'selmode']; $('info').textContent=L.prompt;
+  const kl=$('keyList'); kl.innerHTML=`<option value="-1">${L.freeKey}</option>`+L.keys.map((k,i)=>`<option value="${i}">${k}</option>`).join(''); kl.value=S.keyChosen?S.key:-1;
+  $('ranges').innerHTML=L.ranges.map((r,i)=>`<label class="chk"><input type="radio" name="rg" value="${SHIFTS[i]}" ${SHIFTS[i]===S.shift?'checked':''}> ${r}</label>`).join('');
+  drawKeyboard(); update(); drawSing(); if(synthOnly) status(tr('synth'));}
+
+// ===================== 飾りの肖像（楕円の額とシルエット） =====================
+function smooth(pts){const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],n=pts.length;let d=`M${m(pts[n-1],pts[0])}`;
+  for(let i=0;i<n;i++) d+=`Q${pts[i]} ${m(pts[i],pts[(i+1)%n])}`; return d+'Z';}
+function cameo(svg,man,cap){const cx=75,cy=80,rx=56,ry=72,ink='#3a2e2a',P=a=>a.map(([x,y])=>[cx+x,cy+y]);
+  svg.innerHTML=`<ellipse cx="${cx}" cy="${cy}" rx="${rx+7}" ry="${ry+7}" fill="#c9a24a" stroke="#8a6a1f" stroke-width="2"/><ellipse cx="${cx}" cy="${cy}" rx="${rx+2}" ry="${ry+2}" fill="none" stroke="#f0d98a" stroke-width="2"/>`+
+   ['#e8dcc0','#efe5cc','#f5eed9'].map((c,i)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx-i*8}" ry="${ry-i*10}" fill="${c}"/>`).join('');
+  const g=el('g',{transform:`translate(${2*cx},0) scale(-1,1)`,fill:ink},svg);
+  const bust=sh=>{const pts=P(sh),[xr,yr]=pts[pts.length-1],[xl,yl]=pts[0],a1=Math.atan2((yr-cy)/ry,(xr-cx)/rx),a2=Math.atan2((yl-cy)/ry,(xl-cx)/rx);
+    for(let i=0;i<=16;i++){const a=a1+(a2-a1)*i/16;pts.push([cx+(rx-1)*Math.cos(a),cy+(ry-1)*Math.sin(a)])} return 'M'+pts.map(p=>p.join(',')).join('L')+'Z'};
+  const path=(d,f)=>el('path',{d,fill:f||ink},g), poly=(a,f)=>el('polygon',{points:P(a).map(p=>p.join(',')).join(' '),fill:f||ink},g);
+  if(man){path(bust([[-38,40],[-8,28],[22,30],[40,42]]));poly([[-6,4],[14,6],[16,32],[-8,32]]);
+    poly([[-12,28],[-2,22],[8,34],[-4,40]],'#f5eed9');poly([[-6,32],[4,30],[2,44]]);
+    path(smooth(P([[20,-40],[-6,-44],[-20,-32],[-22,-20],[-30,-8],[-24,-4],[-25,2],[-21,5],[-22,10],[-14,16],[-2,16],[6,8],[22,6],[26,-14]])));
+    path(smooth(P([[-18,-38],[-4,-52],[18,-50],[32,-36],[30,-10],[24,4],[12,-4],[8,-26],[-10,-30]])));}
+  else{path(bust([[-40,44],[-20,32],[10,30],[38,42]]));poly([[6,4],[-12,6],[-14,34],[8,34]]);
+    for(let i=0;i<7;i++){const x=-18+i*6,d=Math.abs(i-3);el('ellipse',{cx:cx+x,cy:cy+33-d,rx:3,ry:3,fill:'#f5eed9'},g)}
+    path(smooth(P([[-18,-38],[6,-42],[18,-30],[20,-18],[27,-6],[21,-3],[22,3],[18,6],[19,10],[12,16],[0,16],[-8,8],[-20,4],[-24,-16]])));
+    path(smooth(P([[14,-36],[2,-48],[-18,-46],[-30,-32],[-30,-10],[-20,0],[-12,-12],[-2,-30]])));
+    el('ellipse',{cx:cx-31,cy:cy-17,rx:13,ry:13},g); for(const [dx,dy] of [[-34,-32],[-28,-35],[-31,-27]]) el('circle',{cx:cx+dx,cy:cy+dy,r:3,fill:'#f0d98a'},g);}
+  el('text',{x:cx,y:170,'text-anchor':'middle','font-family':'"Cormorant Garamond",Georgia,serif','font-style':'italic','font-size':13,fill:'#6b5420'},svg).textContent=cap;}
+
+// ===================== つなぎ込み =====================
+$('progList').innerHTML=GM.map((n,i)=>`<option value="${i}">${String(i).padStart(3,' ')} ${n}</option>`).join('');
+load(); $('progList').value=S.prog; $('tempoV').textContent=$('tempo').value;
+fitPhone(); cameo($('cameoL'),true,'Träumerei'); cameo($('cameoR'),false,'Romanze'); applyLang();
+for(const id in (S.sgSaved||{})){const e=$(id); if(!e) continue; if(e.type==='checkbox') e.checked=!!S.sgSaved[id]; else e.value=S.sgSaved[id];}
+$('sgTempoV').textContent=$('sgTempo').value; S.mode=S.lastMode==='sing'?'sing':'ear'; showStart();
+if(S.keyChosen){paintKeys();drawStaves()}
+$('lang').onchange=e=>{S.lang=e.target.value;applyLang();save();e.target.blur()};
+$('progList').onchange=e=>{S.prog=+e.target.value;audio();loadProgram(S.prog);drawStaves();save();e.target.blur()};
+$('keyList').onchange=e=>{const v=+e.target.value; if(v<0){S.key=0;S.keyChosen=false;S.tonicPc=0;S.ref=60;paintKeys();drawStaves();save()} else {S.key=v;S.keyChosen=true;applyKey()} e.target.blur()};
+function fitPhone(){const ph=phone.matches; kb.setAttribute('viewBox',ph?'106 4 369 179':'56 0 517 128'); $('keyList').size=ph?1:9; $('progList').size=ph?1:7; for(const id of ['svgQ','svgA']) $(id).setAttribute('viewBox',ph?'0 26 318 100':'0 14 318 126');}
+phone.addEventListener('change',()=>{fitPhone();applyLang()});
+const showScr=n=>{const a=S.mode==='sing'?['scr3','scr4']:['scr1','scr2']; for(const id of ['scr1','scr2','scr3','scr4']) $(id).classList.toggle('on',id===a[n-1]);$('tab1').setAttribute('aria-selected',n===1);$('tab2').setAttribute('aria-selected',n===2);window.scrollTo(0,0)};
+$('tab1').onclick=()=>showScr(1);$('tab2').onclick=()=>showScr(2);
+$('rangeSel').onchange=e=>{S.shift=+e.target.value;allOff();drawStaves();applyLang();save();e.target.blur()};
+$('ranges').onchange=e=>{S.shift=+e.target.value;allOff();drawStaves();$('rangeSel').value=S.shift;save();e.target.blur()};
+$('tempo').oninput=e=>{$('tempoV').textContent=e.target.value;save()};
+for(const id of ['count','rest','tonicFirst']) $(id).onchange=save;
+for(const id of ['showQ','showA','showC']) $(id).onchange=update;
+for(const id of ['staffQ','staffA']) $(id).onchange=()=>drawStaves();
+$('goEar').onclick=()=>setMode('ear'); $('goSing').onclick=()=>setMode('sing'); $('modeBtn').onclick=showStart;
+$('sgTonicB').onclick=()=>sgPlay([S.ref]); $('sgFirstB').onclick=()=>{if(SG.mel.length) sgPlay([SG.mel[0]])}; $('sgListenB').onclick=sgListen;
+$('sgMic').onclick=micToggle; $('sgNextB').onclick=sgNext; $('sgRetryB').onclick=sgRetry;
+for(const b of document.querySelectorAll('.j')) b.onclick=()=>{for(const x of document.querySelectorAll('.j')) x.classList.toggle('on',x===b); SG.tally.push(b.textContent); if(SG.tally.length>30) SG.tally.shift(); $('sgTally').textContent=SG.tally.join(' ')};
+$('sgTempo').oninput=e=>{$('sgTempoV').textContent=e.target.value;save()};
+for(const id of ['sgCount','sgLeap','sgStart','sgEnd','sgOct']) $(id).onchange=e=>{save();e.target.blur&&e.target.blur()};
+for(const id of ['sgTol','sgClef','sgLab']) $(id).onchange=e=>{save();drawSing();e.target.blur&&e.target.blur()};
+$('nextBtn').onclick=next;$('repBtn').onclick=repeat;$('tonicBtn').onclick=tonic;$('keepBtn').onclick=toggleKeep;
+const dlg=$('dlg');
+$('helpBtn').onclick=()=>{$('dlgTitle').textContent=tr('helpTitle');$('dlgBody').textContent=$('help-'+S.lang).textContent.trim();dlg.showModal()};
+$('aboutBtn').onclick=()=>{$('dlgTitle').textContent=tr('aboutTitle');$('dlgBody').textContent=tr('aboutBody');dlg.showModal()};
+$('dlgClose').onclick=()=>dlg.close();
+const held=new Set();
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey) return; const t=e.target.tagName; if(t==='INPUT'&&e.target.type==='number') return;
+  const k=e.key.length===1?e.key.toLowerCase():e.key; if(k==='F1'){e.preventDefault();$('helpBtn').click();return}
+  if(k==='F2'){e.preventDefault();next();return} if(k==='F4'){e.preventDefault();repeat();return}
+  if(held.has(k)) return; held.add(k);
+  if(!$('start').hidden){held.delete(k);return}
+  if(S.mode==='sing'&&'nrcm'.includes(k)&&k.length===1){if(k==='n') sgNext(); else if(k==='r') sgRetry(); else if(k==='c') sgPlay([S.ref]); else micToggle(); e.preventDefault(); return}
+  if(k==='n') next(); else if(k==='r') repeat(); else if(k==='c') tonic();
+  else if(k==='m'){const s=!$('showQ').checked;$('showQ').checked=s;$('staffQ').checked=s;update()}
+  else if(k==='i') $('enter').checked=!$('enter').checked;
+  else if(KEYMAP[k]!==undefined) press(KEYMAP[k]); else return; e.preventDefault();});
+document.addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key; held.delete(k); if(KEYMAP[k]!==undefined) release(KEYMAP[k])});
+document.addEventListener('pointerdown',()=>{audio();loadProgram(S.prog)},{once:true});
+document.addEventListener('keydown',()=>{audio();loadProgram(S.prog)},{once:true});
+}
+</script>
+</body>
+</html>
