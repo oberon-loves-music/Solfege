@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Easy Solfege</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#5b3a26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Easy Solfege">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Music&family=Noto+Sans+JP:wght@400;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
 <style>
@@ -637,13 +644,21 @@ function applyKey(redraw=true){const [t,major]=KEYS[S.key],start=60+t; S.sel=new
 const SG={mel:[],res:[],sung:[],cur:0,listening:false,stream:null,an:null,buf:null,raf:0,fr:0,hold:0,out:0,anchor:0,hist:[],quietUntil:0,playIdx:-1,tally:[]};
 const LEAPS={2:2,3:4,5:7,8:12,0:99}, TOLS=[10,20,25,30,40,50];
 function makeMelody(){const c=[...S.sel].sort((a,b)=>a-b); if(!c.length) return null;
-  const cnt=+$('sgCount').value,lim=LEAPS[$('sgLeap').value],tp=S.tonicPc,isT=n=>((n%12)+12)%12===tp,mel=[]; let prev;
-  for(let i=0;i<cnt;i++){let pool=c;
-    if(i===0){const t=c.filter(isT); if($('sgStart').checked&&t.length) pool=t;}
-    else{pool=c.filter(n=>Math.abs(n-prev)<=lim&&n!==prev); if(!pool.length) pool=c.filter(n=>Math.abs(n-prev)<=lim); if(!pool.length) pool=c;
-      if(i===cnt-1&&$('sgEnd').checked){const t=pool.filter(isT); if(t.length) pool=t;}}
-    prev=pool[Math.floor(Math.random()*pool.length)]; mel.push(prev);}
-  return mel;}
+  const cnt=+$('sgCount').value,lim=LEAPS[$('sgLeap').value],tp=S.tonicPc,isT=n=>((n%12)+12)%12===tp,tonics=c.filter(isT);
+  const wantEnd=$('sgEnd').checked&&tonics.length&&cnt>1;
+  // 主音までに必要な最少の歩数（跳び幅の制限内で）を数えておき、最後に主音へ戻れる音だけを選ぶ
+  const far={}; {let q=[...tonics]; for(const n of q) far[n]=0; while(q.length){const n=q.shift(); for(const m of c) if(far[m]===undefined&&m!==n&&Math.abs(m-n)<=lim){far[m]=far[n]+1;q.push(m)}}}
+  const one=()=>{const mel=[]; let prev;
+    for(let i=0;i<cnt;i++){let pool=c;
+      if(i===0){if($('sgStart').checked&&tonics.length) pool=tonics;}
+      else{pool=c.filter(n=>Math.abs(n-prev)<=lim&&n!==prev); if(!pool.length) pool=c.filter(n=>Math.abs(n-prev)<=lim); if(!pool.length) pool=c;
+        if(i===cnt-1&&wantEnd){const t=pool.filter(isT); if(t.length) pool=t;}
+        else if(wantEnd){const ok=pool.filter(n=>far[n]!==undefined&&far[n]<=cnt-1-i); if(ok.length) pool=ok;}}
+      prev=pool[Math.floor(Math.random()*pool.length)]; mel.push(prev);}
+    return mel;};
+  // 「主音で終わる」を必ず守るよう、条件に合う旋律ができるまで作り直す
+  for(let k=0;k<500;k++){const m=one(); if(!wantEnd||isT(m[m.length-1])) return m;}
+  const m=one(),p=m[m.length-2]; m[m.length-1]=tonics.reduce((a,b)=>Math.abs(b-p)<Math.abs(a-p)?b:a); return m;}
 function sgReset(){SG.res=SG.mel.map(()=>null);SG.sung=[];SG.cur=0;SG.hold=SG.out=0;SG.hist=[];
   for(const b of document.querySelectorAll('.j')) b.classList.remove('on');}
 function sgNext(){stopPlay();const m=makeMelody(); if(!m){$('sgMsg').textContent=tr('needSing');return}
