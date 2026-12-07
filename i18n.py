@@ -18,7 +18,7 @@ LANGUAGES = {"ja": "日本語", "en": "English"}
 
 TEXTS = {
     "ja": {
-        "title": "ソルフェージュ  Solfege {version}",
+        "title": "Easy Solfege {version}",
         "hint": "左クリック：音を出す　右クリック：出題に使う／使わない（●の鍵盤が出題に使われる）",
         "play_prompt": "鍵盤を弾いてみてください",
         "range": "音域",
@@ -46,7 +46,7 @@ TEXTS = {
         "stop": "止める",
         "key_info": "{name}　主音 {tonic}",
         "need_notes": "鍵盤を右クリックして、出題に使う音を選んでください。",
-        "help_title": "ソルフェージュ　ヘルプ",
+        "help_title": "Easy Solfege　ヘルプ",
         "help_missing": "ヘルプのファイルが見つかりませんでした。",
         "menu_run": "実行",
         "menu_next": "次の問題",
@@ -58,9 +58,10 @@ TEXTS = {
         "menu_about": "このソフトは？",
         "menu_lang": "言語 / Language",
         "about_title": "このソフトは？",
-        "about": ("ソルフェージュ　Python版 {version}\n\n"
+        "about": ("Easy Solfege　Python版 {version}\n\n"
                   "原作：Solfege（2002年、Delphi版）　作者 Y. Katayama\n"
-                  "Python版：2026年　Y. Katayama\n"
+                  "Python版・ブラウザー版：2026年　Y. Katayama\n"
+                  "ブラウザー版（視唱練習つき）：https://oberon-loves-music.github.io/Solfege/\n"
                   "作成にあたり Anthropic の AI「Claude」の支援を受けました。\n\n"
                   "MIT License　Copyright (c) 2002, 2026 Y. Katayama"),
         "help_file": "solfegehelp.txt",
@@ -74,7 +75,7 @@ TEXTS = {
                       "嬰ト短調　gis-moll", "イ短調　a-moll", "変ロ短調　b-moll", "ロ短調　h-moll"],
     },
     "en": {
-        "title": "Solfege {version}",
+        "title": "Easy Solfege {version}",
         "hint": "Left-click: play   Right-click: use / don't use in questions (keys with ● are used)",
         "play_prompt": "Try playing the keyboard",
         "range": "Range",
@@ -102,7 +103,7 @@ TEXTS = {
         "stop": "Stop",
         "key_info": "{name}   tonic {tonic}",
         "need_notes": "Right-click the keyboard to choose the notes used in questions.",
-        "help_title": "Solfege Help",
+        "help_title": "Easy Solfege Help",
         "help_missing": "The help file was not found.",
         "menu_run": "Practice",
         "menu_next": "Next question",
@@ -113,10 +114,11 @@ TEXTS = {
         "menu_usage": "How to use",
         "menu_about": "About",
         "menu_lang": "Language / 言語",
-        "about_title": "About Solfege",
-        "about": ("Solfege  Python version {version}\n\n"
+        "about_title": "About Easy Solfege",
+        "about": ("Easy Solfege  Python version {version}\n\n"
                   "Original: Solfege (2002, Delphi) by Y. Katayama\n"
-                  "Python version: 2026, Y. Katayama\n"
+                  "Python and browser versions: 2026, Y. Katayama\n"
+                  "Browser version (with sight-singing): https://oberon-loves-music.github.io/Solfege/\n"
                   "Developed with the assistance of Anthropic's AI, Claude.\n\n"
                   "MIT License  Copyright (c) 2002, 2026 Y. Katayama"),
         "help_file": "solfegehelp_en.txt",

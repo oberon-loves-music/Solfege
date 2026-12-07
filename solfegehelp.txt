@@ -1,4 +1,6 @@
-ソルフェージュ（Python版 1.0）をご利用いただきありがとうございます。
+Easy Solfege（Python版 1.1）をご利用いただきありがとうございます。
+　スマホやブラウザーで使えるブラウザー版（視唱練習つき）もあります：
+　https://oberon-loves-music.github.io/Solfege/
 
 
 A　製作の目的

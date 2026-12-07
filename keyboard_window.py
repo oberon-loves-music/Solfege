@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # =====================================================================
-#  keyboard_window.py   ソルフェージュ Python版：鍵盤の画面
+#  keyboard_window.py   Easy Solfege Python版：鍵盤の画面
 #  鍵盤の画面を作り、マウスとパソコンのキーボードで弾けるようにする
 #
 #  元の Solfege.exe（Delphi）の画面から取り出した配置をそのまま使っています。
@@ -77,7 +77,7 @@ class SolfegeWindow:
     def __init__(self, root):
         self.root = root
         i18n.load()                   # 前回選んだ言語を読み込む
-        root.title("Solfege")
+        root.title("Easy Solfege")
         root.resizable(False, False)
         root.option_add("*Font", FONT)          # すべての部品の文字をそろえる
 

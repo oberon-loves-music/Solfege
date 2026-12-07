@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # =====================================================================
-#  solfege_app.py   ソルフェージュ Python版（本体）
+#  solfege_app.py   Easy Solfege Python版（本体）
 #  出題・解答・合否・もう一度・鳴らしておく、の機能を加えて、元のソフトとほぼ同じ働きにする
 #
 #  ステップ2の画面（SolfegeWindow）を「継承」して、足りない部品と機能だけを書き足しています。
@@ -83,7 +83,7 @@ AUTO_CLEF_PROGRAMS = set(range(0, 8)) | set(range(16, 24)) | {46}    # ピアノ
 MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11, 12]       # 長音階：主音からの半音の数
 MINOR_STEPS = [0, 2, 3, 5, 7, 8, 10, 12]       # 短音階（自然的短音階）
 
-VERSION = "1.0"
+VERSION = "1.1"
 
 
 def find_help_file(name):
@@ -345,7 +345,7 @@ class SolfegeApp(SolfegeWindow):
         if self.continuous:
             self.toggle_continuous()
         if not self.selected:
-            messagebox.showinfo("Solfege", tr("need_notes"))
+            messagebox.showinfo("Easy Solfege", tr("need_notes"))
             return
         choices = sorted(self.selected)
         self.question = [random.choice(choices) for _ in range(self.count.get())]

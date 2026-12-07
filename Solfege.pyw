@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # =====================================================================
-#  Solfege.pyw   ソルフェージュ（Solfege）の起動用ファイル
+#  Solfege.pyw   Easy Solfege の起動用ファイル
 #
 #  拡張子が .pyw のファイルは、ダブルクリックすると黒いコマンドプロンプトの
 #  画面を出さずに起動します（pythonw.exe で実行されるため）。
@@ -26,4 +26,4 @@ try:
     root.mainloop()
 except Exception:
     # .pyw ではエラーの文字が画面に出ないので、ウィンドウで知らせる
-    messagebox.showerror("Solfege", "起動できませんでした。 / Could not start.\n\n" + traceback.format_exc())
+    messagebox.showerror("Easy Solfege", "起動できませんでした。 / Could not start.\n\n" + traceback.format_exc())

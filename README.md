@@ -1,11 +1,22 @@
-# Solfege — an ear-training tool for late starters
+# Easy Solfege — ear training and sight-singing for late starters
 
 *Japanese version: [README_ja.md](README_ja.md)*
 
-**Solfege** is a small Windows program for learning to recognize notes by ear.
+**Easy Solfege** is a small program for learning to recognize notes by ear.
 It plays short sequences of notes through the computer's built-in MIDI synthesizer;
 you listen, play back what you heard on an on-screen keyboard, and see the result
 on a five-line staff.
+
+It comes in two forms:
+
+- **Browser version — try it now:** **[https://oberon-loves-music.github.io/Solfege/](https://oberon-loves-music.github.io/Solfege/)**
+  Works on phones, tablets and computers with no installation. It also has a
+  **sight-singing** mode: read a short melody, sing it, and the app listens through the
+  microphone and tells you which notes were in tune, within a tolerance you choose.
+  On a phone you can add it to your home screen and use it like an app.
+- **Windows version** — the Python program in this repository (ear training).
+
+*Easy Solfege is not related to GNU Solfege, a different ear-training program.*
 
 ## Why this program exists
 
@@ -20,8 +31,9 @@ I wanted to be able to catch notes at the speed of real music.
 After trying many methods with little success, I wrote this program in 2002
 as an easy practice tool that I could actually keep using.
 
-In 2026 I rewrote it in Python, adding a staff display, key selection
+In 2026 I rewrote it in Python and renamed it Easy Solfege, adding a staff display, key selection
 and a tonic reference tone — features I could only dream of back then.
+I also made a browser version with sight-singing practice using the microphone.
 
 ## The idea behind it
 
@@ -37,7 +49,7 @@ and a tonic reference tone — features I could only dream of back then.
   You can even let the notes play softly in the background, like ambient music,
   so your ears get used to them naturally.
 
-## Features
+## Features (Windows version)
 
 - On-screen keyboard (A3–G6, shiftable by octaves). Left-click plays a note;
   right-click chooses whether that key is used in questions (selected keys are marked with a dot).
@@ -82,7 +94,7 @@ Use half-width (direct) input mode when playing with the computer keyboard.
 
 ## Download and run
 
-- **Easiest:** download `Solfege.exe` from the [Releases](../../releases) page and double-click it.
+- **Easiest:** download `EasySolfege.exe` from the [Releases](../../releases) page and double-click it.
   No installation is needed.
 - **From source:** install [Python](https://www.python.org/) 3 for Windows, then double-click `Solfege.pyw`
   (or run `python solfege_app.py`). No extra packages are required.
@@ -98,7 +110,7 @@ Requirements: Windows 10 or 11. Sound is produced by Windows' built-in MIDI synt
 ## Building the exe yourself
 
 Double-click `build_exe.bat`. It installs [PyInstaller](https://pyinstaller.org/) and creates
-`dist\Solfege.exe` with the help files included.
+`dist\EasySolfege.exe` with the help files included.
 
 ## Files
 
@@ -111,7 +123,8 @@ Double-click `build_exe.bat`. It installs [PyInstaller](https://pyinstaller.org/
 | `i18n.py` | All on-screen text in Japanese and English (add a language here) |
 | `solfegehelp.txt`, `solfegehelp_en.txt` | Help text (Japanese, English) |
 | `examples/midi_hello.py` | A tiny first step: plays a C major scale, with comments comparing Python and Delphi |
-| `build_exe.bat` | Builds `Solfege.exe` with PyInstaller |
+| `build_exe.bat` | Builds `EasySolfege.exe` with PyInstaller |
+| `docs/` | The browser version (published with GitHub Pages) |
 
 The source code is commented in Japanese, often comparing Python with Delphi/Pascal,
 since this rewrite was also my way of learning Python.
@@ -124,7 +137,7 @@ and a matching dictionary to `TEXTS`, and (optionally) a translated help file. C
 ## Credits
 
 - Original: *Solfege* (2002, Delphi) by Y. Katayama
-- Python version: 2026, Y. Katayama.
+- Python and browser versions: 2026, Y. Katayama.
   Developed with the assistance of Anthropic's AI, Claude.
 
 ## License

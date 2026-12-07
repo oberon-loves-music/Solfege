@@ -1,4 +1,6 @@
-Thank you for using Solfege (Python version 1.0).
+Thank you for using Easy Solfege (Python version 1.1).
+There is also a browser version for phones and computers, with sight-singing practice:
+https://oberon-loves-music.github.io/Solfege/
 
 
 A  Why this program was made
